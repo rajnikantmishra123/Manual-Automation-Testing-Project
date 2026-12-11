@@ -1,0 +1,24 @@
+{
+  "name": "amazon-bdd-playwright",
+  "version": "1.0.0",
+  "description": "Simple Amazon.in Shopping Cart BDD automation using Cucumber, Playwright, POM, JSON and Excel data-driven testing",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:headless": "cucumber-js --world-parameters \"{\\\"headless\\\":true}\"",
+    "test:static": "cucumber-js --tags \"@TC_01\"",
+    "test:positive": "cucumber-js --tags \"@TC_02\"",
+    "test:dynamic": "cucumber-js --tags \"@TC_03\"",
+    "test:uncheck": "cucumber-js --tags \"@TC_04\"",
+    "test:negative": "cucumber-js --tags \"@TC_05\"",
+    "test:recheck": "cucumber-js --tags \"@TC_06\"",
+    "test:param": "cucumber-js --tags \"@TC_07\"",
+    "test:ddt": "cucumber-js --tags \"@TC_08\"",
+    "auth:save": "node scripts/save-auth.js"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^11.3.0",
+    "@playwright/test": "^1.52.0",
+    "playwright": "^1.52.0",
+    "xlsx": "^0.18.5"
+  }
+}

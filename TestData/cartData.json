@@ -1,0 +1,12 @@
+[
+  {
+    "productName": "wireless mouse",
+    "expectedAfterAdd": 1,
+    "expectedAfterRemove": 0
+  },
+  {
+    "productName": "usb c cable",
+    "expectedAfterAdd": 1,
+    "expectedAfterRemove": 0
+  }
+]
