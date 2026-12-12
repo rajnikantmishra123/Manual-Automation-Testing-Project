@@ -1,0 +1,26 @@
+{
+  "name": "tests",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:pw": "playwright test",
+    "test:pw:chrome": "playwright test --project=chrome",
+    "test:pw:firefox": "playwright test --project=firefox",
+    "test:pw:edge": "playwright test --project=edge",
+    "test:bdd": "node scripts/run-bdd-browsers.js",
+    "test:bdd:chrome": "set CUCUMBER_BROWSER=chrome&& cucumber-js BDD/features/amazon_pay.feature",
+    "test:bdd:firefox": "set CUCUMBER_BROWSER=firefox&& node scripts/run-bdd-browsers.js BDD/features/amazon_pay.feature",
+    "test:bdd:edge": "set CUCUMBER_BROWSER=edge&& node scripts/run-bdd-browsers.js BDD/features/amazon_pay.feature",
+    "test:all": "npm run test:pw && npm run test:bdd",
+    "auth": "node scripts/save-auth.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.66.0",
+    "playwright": "^1.66.0"
+  }
+}
