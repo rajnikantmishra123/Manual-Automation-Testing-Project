@@ -1,0 +1,25 @@
+{
+  "name": "addresstestamazon",
+  "version": "1.0.0",
+  "description": "Amazon Address Management BDD Automation using Cucumber, JavaScript, and Playwright",
+  "main": "cucumber.js",
+  "scripts": {
+    "save-auth": "node scripts/saveAuth.js",
+    "test": "npx cucumber-js",
+    "test:datadriven": "npx cucumber-js --tags @datadriven"
+  },
+  "keywords": [
+    "cucumber",
+    "playwright",
+    "bdd",
+    "amazon"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@cucumber/cucumber": "^12.8.0",
+    "playwright": "^1.59.1",
+    "xlsx": "^0.18.5"
+  }
+}

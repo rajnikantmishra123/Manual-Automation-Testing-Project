@@ -1,0 +1,7 @@
+node_modules/
+reports/*.html
+reports/*.json
+screenshots/*.png
+auth-state.json
+.env
+.DS_Store

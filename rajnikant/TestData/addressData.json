@@ -1,0 +1,69 @@
+{
+  "validAddress": {
+    "fullName": "Rahul Sharma",
+    "mobile": "9876543210",
+    "pinCode": "400001",
+    "houseDetails": "Flat 402, Sai Krupa Apartments",
+    "area": "Fort, MG Road",
+    "city": "Mumbai",
+    "state": "MAHARASHTRA"
+  },
+  "invalidMobileAddress": {
+    "fullName": "Rahul Sharma",
+    "mobile": "12345",
+    "pinCode": "400001",
+    "houseDetails": "Flat 402, Sai Krupa Apartments",
+    "area": "Fort, MG Road",
+    "city": "Mumbai"
+  },
+  "invalidPinAddress": {
+    "fullName": "Rahul Sharma",
+    "mobile": "9876543210",
+    "pinCode": "123",
+    "houseDetails": "Flat 402, Sai Krupa Apartments",
+    "area": "Fort, MG Road",
+    "city": "Mumbai"
+  },
+  "dataDrivenDatasets": [
+    {
+      "datasetName": "Valid Complete Address",
+      "fullName": "Priya Patel",
+      "mobile": "9820112233",
+      "pinCode": "400001",
+      "houseDetails": "B-12, Sea View Residency",
+      "area": "Marine Drive",
+      "city": "Mumbai",
+      "expectedStatus": "valid"
+    },
+    {
+      "datasetName": "Invalid Mobile Number (Less than 10 digits)",
+      "fullName": "Amit Verma",
+      "mobile": "98765",
+      "pinCode": "400001",
+      "houseDetails": "101, Rose Villa",
+      "area": "Andheri West",
+      "city": "Mumbai",
+      "expectedStatus": "invalid"
+    },
+    {
+      "datasetName": "Invalid PIN Code (Less than 6 digits)",
+      "fullName": "Neha Gupta",
+      "mobile": "9811223344",
+      "pinCode": "4000",
+      "houseDetails": "204, Lotus Tower",
+      "area": "Bandra West",
+      "city": "Mumbai",
+      "expectedStatus": "invalid"
+    },
+    {
+      "datasetName": "Empty Mandatory Full Name",
+      "fullName": "",
+      "mobile": "9811223344",
+      "pinCode": "400001",
+      "houseDetails": "204, Lotus Tower",
+      "area": "Bandra West",
+      "city": "Mumbai",
+      "expectedStatus": "invalid"
+    }
+  ]
+}
