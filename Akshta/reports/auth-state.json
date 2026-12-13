@@ -1,0 +1,269 @@
+{
+  "cookies": [
+    {
+      "name": "aws-waf-token",
+      "value": "0bb6c70a-9e77-453f-ad3e-8cafff5fb91c:BQoAh01p//5RDwAA:WKnfBjp0YkCt7+DDTnKI7HvzAI7aoKa96ukOJ1jIgqbEGkD2TMeM75BxqDD+V0yhwSiDi1vXj7XoV6JpTKi4ZOfpxag/Wwqk/mX8MOs0+MfJSYkC8C8GRkZlTfeyLAVZc3g/G+00CRwBmpB5c9OPMbMEXAkb+4La0JeivQaWqhPOB2zPWS4Sf/pb+bHbEq9q4sy2M5f6M4M8p11K78rzy8LENWAstJCAJTDw9H2zeuNz5Dadx6/fN5ttfKs3lXsFYCbt7AtI425/G1P1DvdPhcHu0OYypD8E6yo4zRJxv9rbRUQuQXw5xujcRoGRFCLn6LMJxXcIIynMWrnK1mqH0OBXMTjU14wwULaj7hv+B9sfSLj2gRjiz6iNB2Eax39m0bU6OwA=",
+      "domain": ".www.amazon.in",
+      "path": "/",
+      "expires": 1797488392,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "session-id",
+      "value": "522-4497224-6503135",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1828678815.57,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "i18n-prefs",
+      "value": "INR",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1828678815.571,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "None"
+    },
+    {
+      "name": "lc-acbin",
+      "value": "en_IN",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1828678815.571,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "None"
+    },
+    {
+      "name": "ubid-acbin",
+      "value": "522-7480254-4273831",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1828678815.57,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "rxc",
+      "value": "AAZaZp1sfhK/nhVDNfY",
+      "domain": "www.amazon.in",
+      "path": "/",
+      "expires": 1797229200.086,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "None"
+    },
+    {
+      "name": "sso-state-acbin",
+      "value": "Xdsso|ZQFpB4KqnoUr7U2uO1OTElIICA-ZEoa4LiwhEjThZWbP4gB05Mh-9gOOvAhjxEjYiJDKU_k035bEhaQvlHgtAe6sYANomEPd-bDV5gUrLXiUOwNVGDm9s-Z9GHUKdaHaR0Tt_wnnNLppMEza5kmW1D-sisLHlgq7lhgLfG44DwIfmE6PULOcMOY",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1831702815.303,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "at-acbin",
+      "value": "Atza|gQD91Bm7AwEBAubXuepayma8qGi1MSEkQGc24EDd9G95Rg93l1V4q_KitadEUC-d-h6YyhCvKVCBaop96n9Ht-yPm6GVbLJlhcah6Ts9FWnow35_HO4xRrOVGh6WQXORXU1Dmva8u-kuF7ULZbLRwUq6jwGC1HaAHIEXHx_V7dQi5MbARfo7mbY0uy09XOdFskM78g8pbgZvzPkkDWjlQNTFOPXOkn6hOTnQA8DIzOdFWnIPMhHUgzOivueQKfBw0opITCI0mD29kYpt4AvBoIBGqqogSmo9U_nCCYi4tgxLyA54c9kD8C5KvYonmC08ofzHP4Q8TsjNz9g07ch3_L5FAUH6h-ypN61D7qXBAOnKpeXTOrqHrVjOoRVqHX_SMgncgkCnQSdfyiKFgKCvnah3mCNfomFo3daUFSZs1vMAba4-uU1-u-wwKIj17PkNVGtV0jt8QllONa1Dni0doFWsuKI3",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1828678815.305,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "sess-at-acbin",
+      "value": "+Xmegra1Xt2zoIdg9TZIC1LK345gFa7ZaG11IvuvkUA=",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1828678815.305,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "sst-acbin",
+      "value": "Sst1|PQKkkx07TvWVfp2_JYdQSbrwDfN36Vo0u8EtPIh8BHw3mOG7jPJJfdLA4YZK6yMKE9ZHiJpVOptE9ADHnWnCwGe9K0ryx-RpHJxWfAdeVNhHEK-S2XoAqyUR8f4QiqbLFJS6hcWa-s-jqe2xQFdIFPZ7o5sMAq_GYt1tVJWP68kxgi-lwFsTATxZKsoBGbbWs2ohHar2IDSjb3jXBdpZphoQeDPTObi5CwsZEG_IJ6xQ7uA7hOzw6xYNJ1LbrZNWbnMGDRR_CMvyy-2-rQ7Uminxcl0qkRTKkaW_T9vWykgfTrJe4HFFPiFSfuBe4ZP_C6GJDplNoq-olpAe2YNCoDHv7sdREU-WTD5WpMAWJ7aHw7YhfcGIEn3u3fVSplWxCXI3",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1828678815.305,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "session-id-time",
+      "value": "2082787201l",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1828678815.571,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "ad-id",
+      "value": "Awhl247nh0wxiP-PUhP3P6w|t",
+      "domain": ".amazon-adsystem.com",
+      "path": "/",
+      "expires": 1814441562.158,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "session-token",
+      "value": "qIFhDtNeNl2IuZ9kXG7pr3IcM7JqdRCtL4h4SCLJ0xjTaXn+4JqFkFVVi4ejJwDTava8CBzvapGfAHMmy/mEziGGb+iRDYVJ9r7QRcid4b4bRFCBjIvbS9xwTHod7uKO4WphT6sEaVS3e0oJY2Avozrfv63HZuYPz1FnpZoY8IjazDmh3PzbIqRidY3qtO4RgolrvXENCwHdcWOw0YHgGEWtFIFV/0R6lo38RP/Q4d/D89oZLTTCtXldtD28E0dq",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1828697690,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "x-acbin",
+      "value": "\"RlcqKZ9D@UyEFjJ?rkfHA3qzGfRFywMBkj8f4OUqIp1oaRPAGuPdIh79fjxc5ctc\"",
+      "domain": ".amazon.in",
+      "path": "/",
+      "expires": 1828697690.522,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "csm-hit",
+      "value": "tb:s-TZX5DW4K184SKG7F4HT3|1797161690791&t:1797161691577&adb:adblk_no",
+      "domain": "www.amazon.in",
+      "path": "/",
+      "expires": 1827401691,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "None"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://www.amazon.in",
+      "localStorage": [
+        {
+          "name": "aws_waf_token_challenge_attempts",
+          "value": "{\"attempts\":1,\"lastAttemptTimestamp\":1797142792551}"
+        },
+        {
+          "name": "csa-ctoken-NFDD7QE1TJGXF2S01HD0",
+          "value": "1797163315529"
+        },
+        {
+          "name": "csa-ctoken-KC86PVPSX3HRS489SDJ6",
+          "value": "1797165160006"
+        },
+        {
+          "name": "csm-hit",
+          "value": "tb:s-TZX5DW4K184SKG7F4HT3|1797161690791&t:1797161691577&adb:adblk_no"
+        },
+        {
+          "name": "csa-ctoken-3DGXJCRKS7NVNG4J669N",
+          "value": "1797163228803"
+        },
+        {
+          "name": "csa-ctoken-B7KH39H5CHXAE7Z3FWZ9",
+          "value": "1797163589085"
+        },
+        {
+          "name": "csa-ctoken-0VBFDS6HSMKX3A14K74H",
+          "value": "1797164034239"
+        },
+        {
+          "name": "csa-ctoken-TZX5DW4K184SKG7F4HT3",
+          "value": "1797165291611"
+        },
+        {
+          "name": "rx-pnt",
+          "value": "1797161558|1"
+        },
+        {
+          "name": "amznfbgid",
+          "value": "X46-2336824-0256178:1797142797"
+        },
+        {
+          "name": "rx",
+          "value": "AGlxDbBEoAQgR4f2L37CIXXhQyH/Qsc2hORVboe1QfRR0Y2hu0aXTeCGoRvi6cDHenGth7dxouApw36mhqxA469fr/aiQs3N/9IZ/biIfjyiWSeAfQWPf2X4q9Fj7XeIcndB2IeB+HEtTiLbzfID6VzwV330WTdxY0eqGZIqKazet9JhbVU2Z+Zce6PBE46kE5ErN54WsnB0ydSBimxLa8CsQzyplEOGubSdZLKKjlhWszGxlu4nlRGGk8r/J1crbTEFH7GxJUTHkfCpboEYOPyG6BPtk5J36erN/fFd9bQCvoCV3K/UZp5UnXdN5np0JkOgAX5owaYjaXvDcVWR1Gs/s6JN1OTZNUSx0oJ8BGsgZIGdqExChrMDYWSncJWhwzNfkDxBV/u5wN0/FggTLx0U08Mx6U7FrN+0GX14DsSoCzj+gbkuRqJPfjDvmLmLILveksylW/X7xDJwrvNs4RuuwJjqoBm87SY1R3a1+2UzJKjJo3OSl8a4yMP4S/pvgvJnoUKzIjx+ahYIVQVwcikhLeISoNllgpVEQzDNPqosDbIw1CM2Gc/4aZIy+yLNKpBTTWJAkZXd0QfA2C6avaVjAsdJew"
+        },
+        {
+          "name": "csm-bf",
+          "value": "[\"TZX5DW4K184SKG7F4HT3\",\"KC86PVPSX3HRS489SDJ6\",\"1YFXNNHV8V1T6BJ2XSY5\",\"5APHNVQZXAX897FXB4TF\",\"Z0WGB26G7YRAPJ44AG66\",\"0VBFDS6HSMKX3A14K74H\",\"4ZKG7YSQ2BXW8R6MAH5C\",\"1GJM750D05YRYZP8CHEA\",\"B7KH39H5CHXAE7Z3FWZ9\",\"NFDD7QE1TJGXF2S01HD0\",\"3DGXJCRKS7NVNG4J669N\",\"0J1GP8X74KCCFT5J68B9\",\"XXFVBHGE29KF9T55MFQ1\",\"QH3FS1TMTPKA2ZF7NH0A\",\"38P98TB4VXFE72BT37ED\",\"CVBXXAJZP6RH8T7SGT7N\",\"X62Z7VRQ7DPY5NTY2EN8\",\"A16XFAGERQZXPKXDMEHP\",\"TCN2METEPQ5JK9JQQ69E\",\"EWXSJ7RP514CR9JXF81C\"]"
+        },
+        {
+          "name": "aws_waf_referrer",
+          "value": "{\"referrer\":\"\"}"
+        },
+        {
+          "name": "csa-ctoken-4ZKG7YSQ2BXW8R6MAH5C",
+          "value": "1797163968211"
+        },
+        {
+          "name": "awswaf_token_refresh_timestamp",
+          "value": "1797142792863"
+        },
+        {
+          "name": "csa-ctoken-1GJM750D05YRYZP8CHEA",
+          "value": "1797163874573"
+        },
+        {
+          "name": "csa-ctoken-XXFVBHGE29KF9T55MFQ1",
+          "value": "1797162229954"
+        },
+        {
+          "name": "csa-ctoken-QH3FS1TMTPKA2ZF7NH0A",
+          "value": "1797162105260"
+        },
+        {
+          "name": "rufus:panel:dockedState",
+          "value": "closed"
+        },
+        {
+          "name": "csm:adb",
+          "value": "adblk_no"
+        },
+        {
+          "name": "a-font-class",
+          "value": "a-ember a-ember-1-0-0 a-ember-modern-display a-ember-modern-display-1-0-1 a-ember-modern-text a-ember-modern-text-1-0-1 a-ember-modern"
+        },
+        {
+          "name": "csa-ctoken-1YFXNNHV8V1T6BJ2XSY5",
+          "value": "1797165056367"
+        },
+        {
+          "name": "csa-ctoken-0J1GP8X74KCCFT5J68B9",
+          "value": "1797163098687"
+        },
+        {
+          "name": "csa-ctoken-5APHNVQZXAX897FXB4TF",
+          "value": "1797164870404"
+        },
+        {
+          "name": "csa-ctoken-Z0WGB26G7YRAPJ44AG66",
+          "value": "1797164113197"
+        },
+        {
+          "name": "csa-tabbed-browsing",
+          "value": "{\"lastActive\":{\"visible\":true,\"pid\":\"wwvys2-3w6qws-q24bla-xp91rx\",\"tid\":\"9w8h2g-jty3ut-vhf8ck-fhfr44\",\"ent\":{\"rid\":\"Q8J0TVRD0EXYVGB44ZBY\",\"ety\":\"Gateway\",\"esty\":\"desktop\"}},\"lastInteraction\":{\"id\":\"92dbzf-i0g0c8-nq2lug-h6yzqa\",\"used\":true},\"time\":1797161691614,\"initialized\":true}"
+        },
+        {
+          "name": "csa-ctoken-38P98TB4VXFE72BT37ED",
+          "value": "1797161760590"
+        }
+      ]
+    }
+  ]
+}
