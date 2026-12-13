@@ -1,0 +1,35 @@
+{
+  "name": "testing-amazon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Amazon.in Post-Login Scenarios 1-5 (TS_01 to TS_05) Cross-Browser Playwright + Cucumber BDD Automation",
+  "scripts": {
+    "login": "node tests/BaseClass/save-session.js",
+    "test": "npx cucumber-js",
+    "test:chrome": "node -e \"process.env.BROWSER='chrome'; require('child_process').execSync('npx cucumber-js', {stdio:'inherit'})\"",
+    "test:firefox": "node -e \"process.env.BROWSER='firefox'; require('child_process').execSync('npx cucumber-js', {stdio:'inherit'})\"",
+    "test:webkit": "node -e \"process.env.BROWSER='webkit'; require('child_process').execSync('npx cucumber-js', {stdio:'inherit'})\"",
+    "test:cross-browser": "node Utils/run-cross-browser.js",
+    "test:scenario1": "npx cucumber-js --tags @Scenario1",
+    "test:scenario2": "npx cucumber-js --tags @Scenario2",
+    "test:scenario3": "npx cucumber-js --tags @Scenario3",
+    "test:scenario4": "npx cucumber-js --tags @Scenario4",
+    "test:scenario5": "npx cucumber-js --tags @Scenario5",
+    "test:pw": "npx playwright test",
+    "test:pw:chrome": "npx playwright test --project=chrome",
+    "test:pw:firefox": "npx playwright test --project=firefox",
+    "test:pw:webkit": "npx playwright test --project=webkit",
+    "test:tc01": "npx playwright test -g \"AMZ_M1_S1_TC01\"",
+    "test:tc02": "npx playwright test -g \"AMZ_M1_S1_TC02\"",
+    "test:tc03": "npx playwright test -g \"AMZ_M1_S1_TC03\"",
+    "test:tc04": "npx playwright test -g \"AMZ_M1_S1_TC04\"",
+    "test:tc05": "npx playwright test -g \"AMZ_M1_S1_TC05\"",
+    "syntax-check": "node --check cucumber.js && node --check playwright.config.js && node --check BDD/Hooks/hooks.js && node --check BDD/StepDefinitions/Common.steps.js && node --check BDD/StepDefinitions/TC01_ProductDetails.steps.js && node --check BDD/StepDefinitions/TC02_ProductSearchFilter.steps.js && node --check BDD/StepDefinitions/TC03_ShoppingCart.steps.js && node --check BDD/StepDefinitions/TC04_OrdersAndAccount.steps.js && node --check BDD/StepDefinitions/TC05_CheckoutPayment.steps.js && node --check tests/BaseClass/BasePage.js && node --check tests/BaseClass/BrowserSession.js && node --check tests/BaseClass/save-session.js && node --check tests/PageObject/ProductDetailsObject.js && node --check tests/PageObject/ProductSearchFilterObject.js && node --check tests/PageObject/ShoppingCartObject.js && node --check tests/PageObject/OrdersAndAccountObject.js && node --check tests/PageObject/CheckoutPaymentObject.js && node --check tests/PageAction/ProductDetailsAction.js && node --check tests/PageAction/ProductSearchFilterAction.js && node --check tests/PageAction/ShoppingCartAction.js && node --check tests/PageAction/OrdersAndAccountAction.js && node --check tests/PageAction/CheckoutPaymentAction.js && node --check Utils/TestDataReader.js && node --check Utils/run-cross-browser.js && node --check tests/TestScript/product-details.spec.js && node --check tests/TestScript/product-search-filter.spec.js && node --check tests/TestScript/shopping-cart.spec.js && node --check tests/TestScript/orders-and-account.spec.js && node --check tests/TestScript/checkout-payment.spec.js"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^11.3.0",
+    "@playwright/test": "^1.56.0",
+    "exceljs": "^4.4.0",
+    "playwright": "^1.56.0"
+  }
+}

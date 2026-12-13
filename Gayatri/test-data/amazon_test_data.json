@@ -1,0 +1,51 @@
+{
+  "scenario": "TS_01 - Verify Product Details Page (PDP)",
+  "product": "I phone 18 pro",
+  "preferredVariant": "Blue",
+  "validPincodes": [
+    {
+      "pincode": "400001",
+      "city": "Mumbai"
+    }
+  ],
+  "invalidPincode": "000000",
+  "scenario2": {
+    "scenario": "TS_02 - Verify Product Search & Filter",
+    "functionalKeyword": "Mouse",
+    "suggestionPrefix": "Sam",
+    "searchFilterCases": [
+      {
+        "keyword": "Bag",
+        "filterLabel": "4 Stars & Up",
+        "filterType": "rating"
+      }
+    ],
+    "invalidKeyword": "xyz12345invalid"
+  },
+  "scenario3": {
+    "scenario": "TS_03 - Verify Shopping Cart",
+    "productKeyword": "Water Bottle",
+    "quantities": [
+      3
+    ],
+    "excessQuantity": "999"
+  },
+  "scenario4": {
+    "scenario": "TS_04 - Verify Your Orders & Account",
+    "yearFilters": [
+      "past 3 months",
+      "2025"
+    ],
+    "orderSearchInputs": [
+      {
+        "query": "402-1234567-1234567",
+        "inputType": "orderId"
+      }
+    ]
+  },
+  "scenario5": {
+    "scenario": "TS_05 - Verify Checkout & Payment Page (No Real Payment)",
+    "fallbackProductKeyword": "Water Bottle",
+    "idleWaitMs": 1500
+  }
+}
