@@ -4,8 +4,8 @@ module.exports = {
     require: ['BDD/Hooks/**/*.js', 'BDD/StepDefinitions/**/*.js'],
     format: [
       'progress-bar',
-      'html:reports/cucumber-report.html',
-      'json:reports/cucumber-report.json'
+      `html:reports/cucumber-${process.env.BROWSER || 'chromium'}-report.html`,
+      `json:reports/cucumber-${process.env.BROWSER || 'chromium'}-report.json`
     ],
     publishQuiet: true
   }

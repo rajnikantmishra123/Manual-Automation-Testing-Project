@@ -31,3 +31,29 @@
    ```powershell
    npm run test:datadriven
    ```
+4. Run only Amazon Address tests:
+   ```powershell
+   npm run test:address
+   ```
+5. Run Amazon Echo and Alexa tests:
+   ```powershell
+   npm run test:alexa
+   ```
+6. Run Amazon Prime Video tests:
+   ```powershell
+   npm run test:prime-video
+   ```
+7. Run Amazon Music tests:
+   ```powershell
+   npm run test:amazon-music
+   ```
+8. Run all scenarios in Chromium, Firefox, and WebKit:
+   ```powershell
+   npm run test:cross-browser
+   ```
+9. Run all scenarios in one browser:
+   ```powershell
+   npm run test:cross-browser:chromium
+   npm run test:cross-browser:firefox
+   npm run test:cross-browser:webkit
+   ```

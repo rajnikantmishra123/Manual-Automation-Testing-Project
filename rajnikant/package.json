@@ -5,8 +5,18 @@
   "main": "cucumber.js",
   "scripts": {
     "save-auth": "node scripts/saveAuth.js",
+    "save-music-auth": "node scripts/saveMusicAuth.js",
     "test": "npx cucumber-js",
-    "test:datadriven": "npx cucumber-js --tags @datadriven"
+    "test:datadriven": "npx cucumber-js --config cucumber.address.js --tags @datadriven",
+    "test:address": "npx cucumber-js --config cucumber.address.js",
+    "test:alexa": "npx cucumber-js --config cucumber.alexa.js",
+    "test:fire-tv": "npx cucumber-js --config cucumber.fire-tv.js",
+    "test:prime-video": "npx cucumber-js --config cucumber.prime-video.js",
+    "test:amazon-music": "npx cucumber-js --config cucumber.amazon-music.js",
+    "test:cross-browser": "node scripts/runCrossBrowser.js",
+    "test:cross-browser:chromium": "node scripts/runCrossBrowser.js chromium",
+    "test:cross-browser:firefox": "node scripts/runCrossBrowser.js firefox",
+    "test:cross-browser:webkit": "node scripts/runCrossBrowser.js webkit"
   },
   "keywords": [
     "cucumber",

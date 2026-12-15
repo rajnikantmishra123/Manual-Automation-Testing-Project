@@ -1,5 +1,5 @@
 const { Before, After, setDefaultTimeout } = require('@cucumber/cucumber');
-const { chromium } = require('playwright');
+const { chromium, firefox, webkit } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { saveScreenshot, logStatus } = require('../../util/helpers');
@@ -14,36 +14,63 @@ if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
 setDefaultTimeout(180000);
 
 const AUTH_FILE = path.join(__dirname, '..', '..', process.env.AUTH_FILE || 'auth-state.json');
+const MUSIC_AUTH_FILE = path.join(
+  __dirname,
+  '..',
+  '..',
+  process.env.MUSIC_AUTH_FILE || 'auth-music-state.json'
+);
 
 Before(async function (scenario) {
   const isHeadless = process.env.HEADLESS === 'true';
+  const browserName = (process.env.BROWSER || 'chromium').toLowerCase();
+  const browserTypes = { chromium, firefox, webkit };
+  const browserType = browserTypes[browserName];
 
-  this.browser = await chromium.launch({
+  if (!browserType) {
+    throw new Error(
+      `Unsupported browser "${browserName}". Use chromium, firefox, or webkit.`
+    );
+  }
+
+  this.browser = await browserType.launch({
     headless: isHeadless,
     slowMo: isHeadless ? 0 : 200
   });
+  this.browserName = browserName;
 
   const contextOptions = {
     viewport: { width: 1280, height: 800 }
   };
 
   // Load saved signed-in state from auth-state.json so every test stays signed in
-  if (fs.existsSync(AUTH_FILE)) {
-    contextOptions.storageState = AUTH_FILE;
+  const isMusicScenario =
+    /AMZ_MUSIC/i.test(scenario.pickle.name) ||
+    scenario.pickle.tags.some((tag) => tag.name === '@music');
+  const selectedAuthFile = isMusicScenario ? MUSIC_AUTH_FILE : AUTH_FILE;
+
+  if (fs.existsSync(selectedAuthFile)) {
+    contextOptions.storageState = selectedAuthFile;
   }
 
   this.context = await this.browser.newContext(contextOptions);
   this.page = await this.context.newPage();
-  logStatus('INFO', `Starting scenario: ${scenario.pickle.name}`);
+  logStatus(
+    'INFO',
+    `Starting scenario [${browserName}]: ${scenario.pickle.name}`
+  );
 });
 
 After(async function (scenario) {
   const isFailed = scenario.result && scenario.result.status === 'FAILED';
   const statusLabel = isFailed ? 'FAIL' : 'PASS';
-  logStatus(statusLabel, scenario.pickle.name);
+  logStatus(statusLabel, `[${this.browserName || 'chromium'}] ${scenario.pickle.name}`);
 
   if (this.page) {
-    const filePath = await saveScreenshot(this.page, `${statusLabel}_${scenario.pickle.name}_${Date.now()}`);
+    const filePath = await saveScreenshot(
+      this.page,
+      `${statusLabel}_${this.browserName || 'chromium'}_${scenario.pickle.name}_${Date.now()}`
+    );
     if (typeof this.attach === 'function' && fs.existsSync(filePath)) {
       this.attach(fs.readFileSync(filePath), 'image/png');
     }
