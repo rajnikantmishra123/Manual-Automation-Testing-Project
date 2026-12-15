@@ -11,7 +11,8 @@ module.exports = defineConfig({
         baseURL: 'https://www.amazon.in',
         headless: false,
         storageState: 'auth-state.json',
-        screenshot: 'only-on-failure'
+        screenshot: 'only-on-failure',
+        video: 'on'
       }
     },
     {
@@ -21,7 +22,8 @@ module.exports = defineConfig({
         baseURL: 'https://www.amazon.in',
         headless: false,
         storageState: 'auth-state.json',
-        screenshot: 'only-on-failure'
+        screenshot: 'only-on-failure',
+        video: 'on'
       }
     },
     {
@@ -31,7 +33,8 @@ module.exports = defineConfig({
         baseURL: 'https://www.amazon.in',
         headless: false,
         storageState: 'auth-state.json',
-        screenshot: 'only-on-failure'
+        screenshot: 'only-on-failure',
+        video: 'on'
       }
     }
   ]

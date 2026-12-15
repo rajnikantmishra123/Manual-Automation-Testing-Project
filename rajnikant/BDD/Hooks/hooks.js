@@ -20,6 +20,31 @@ const MUSIC_AUTH_FILE = path.join(
   '..',
   process.env.MUSIC_AUTH_FILE || 'auth-music-state.json'
 );
+const VIDEO_DIR = path.join(__dirname, '..', '..', 'videos');
+
+function getSafeName(name) {
+  return name.replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+
+async function saveScenarioVideo(page, context, statusLabel, browserName, scenarioName) {
+  if (!page) return null;
+
+  const video = page.video();
+  if (!video) return null;
+
+  await context.close();
+
+  const temporaryVideoPath = await video.path();
+  if (!temporaryVideoPath || !fs.existsSync(temporaryVideoPath)) return null;
+
+  fs.mkdirSync(VIDEO_DIR, { recursive: true });
+  const fileName = `${statusLabel}_${browserName}_${getSafeName(scenarioName)}_${Date.now()}.webm`;
+  const finalVideoPath = path.join(VIDEO_DIR, fileName);
+  fs.renameSync(temporaryVideoPath, finalVideoPath);
+
+  logStatus('INFO', `Video saved: ${finalVideoPath}`);
+  return finalVideoPath;
+}
 
 Before(async function (scenario) {
   const isHeadless = process.env.HEADLESS === 'true';
@@ -40,7 +65,11 @@ Before(async function (scenario) {
   this.browserName = browserName;
 
   const contextOptions = {
-    viewport: { width: 1280, height: 800 }
+    viewport: { width: 1280, height: 800 },
+    recordVideo: {
+      dir: VIDEO_DIR,
+      size: { width: 1280, height: 800 }
+    }
   };
 
   // Load saved signed-in state from auth-state.json so every test stays signed in
@@ -76,7 +105,17 @@ After(async function (scenario) {
     }
   }
 
-  if (this.page) await this.page.close();
-  if (this.context) await this.context.close();
+  if (this.page && this.context) {
+    await saveScenarioVideo(
+      this.page,
+      this.context,
+      statusLabel,
+      this.browserName || 'chromium',
+      scenario.pickle.name
+    );
+  } else if (this.context) {
+    await this.context.close();
+  }
+
   if (this.browser) await this.browser.close();
 });

@@ -7,6 +7,7 @@
   - `StepDefinitions/amazonAddress.steps.js` — Step definitions
 - `reports/` — Cucumber HTML & JSON reports
 - `screenshots/` — Failure screenshots
+- `videos/` — Playwright video recording for every Cucumber scenario
 - `scripts/saveAuth.js` — One-time Amazon login script to save `auth-state.json`
 - `TestData/` — `addressData.json` and `addressData.xlsx`
 - `tests/`
