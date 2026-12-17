@@ -1,0 +1,332 @@
+{
+  "featureFile": "amazon-flights.feature",
+  "featureTitle": "Amazon Flights Airport Autosuggest, Swap, Trip Toggles, Travellers and Same-City Validation",
+  "featureTags": [
+    "@functional_testcase"
+  ],
+  "backgroundSteps": [
+    {
+      "keyword": "Given",
+      "text": "the user is logged into Amazon and on the Amazon Flights search widget"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "TC01",
+      "scenarioName": "Verify Amazon Flights search widget loads with all key controls",
+      "tags": [
+        "@functional_testcase",
+        "@functional_testcase",
+        "@positive",
+        "@static"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is logged into Amazon and on the Amazon Flights search widget"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "the Flights search widget should display One Way, Round Trip, From, To, Date, and Travellers"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": []
+      }
+    },
+    {
+      "scenarioId": "TC02",
+      "scenarioName": "Verify clicking From box opens airport search dropdown dynamically",
+      "tags": [
+        "@functional_testcase",
+        "@functional_testcase",
+        "@positive",
+        "@dynamic"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is logged into Amazon and on the Amazon Flights search widget"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user clicks on the From airport box"
+        },
+        {
+          "keyword": "Then",
+          "text": "the airport search input and suggested cities list should open dynamically"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": []
+      }
+    },
+    {
+      "scenarioId": "TC03_TC04",
+      "scenarioName": "Verify dynamic airport autosuggest for From and To cities",
+      "tags": [
+        "@functional_testcase",
+        "@functional_testcase",
+        "@positive",
+        "@parameterised",
+        "@data_driven"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is logged into Amazon and on the Amazon Flights search widget"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user enters airport code \"<airportCode>\" in the \"<field>\" box"
+        },
+        {
+          "keyword": "Then",
+          "text": "the airport suggestion for \"<airportCode>\" should appear dynamically"
+        }
+      ],
+      "testData": {
+        "examples": [
+          {
+            "field": "From",
+            "airportCode": "DEL"
+          },
+          {
+            "field": "To",
+            "airportCode": "BOM"
+          }
+        ],
+        "inlineValues": [
+          {
+            "step": "When the user enters airport code \"<airportCode>\" in the \"<field>\" box",
+            "value": "<airportCode>"
+          },
+          {
+            "step": "When the user enters airport code \"<airportCode>\" in the \"<field>\" box",
+            "value": "<field>"
+          },
+          {
+            "step": "Then the airport suggestion for \"<airportCode>\" should appear dynamically",
+            "value": "<airportCode>"
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "TC05",
+      "scenarioName": "Verify Swap icon dynamically interchanges From and To airports",
+      "tags": [
+        "@functional_testcase",
+        "@functional_testcase",
+        "@positive",
+        "@dynamic",
+        "@data_driven"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is logged into Amazon and on the Amazon Flights search widget"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user sets From and To airports from test data"
+        },
+        {
+          "keyword": "And",
+          "text": "the user clicks the Swap arrows icon"
+        },
+        {
+          "keyword": "Then",
+          "text": "the From and To airports should be interchanged dynamically"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": []
+      }
+    },
+    {
+      "scenarioId": "TC06_TC07",
+      "scenarioName": "Verify Round Trip activates Return date and One Way disables it",
+      "tags": [
+        "@functional_testcase",
+        "@functional_testcase",
+        "@positive",
+        "@dynamic"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is logged into Amazon and on the Amazon Flights search widget"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user selects the Round Trip option"
+        },
+        {
+          "keyword": "Then",
+          "text": "the Return date field should become active"
+        },
+        {
+          "keyword": "When",
+          "text": "the user switches back to the One Way option"
+        },
+        {
+          "keyword": "Then",
+          "text": "the Return date field should revert to inactive state"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": []
+      }
+    },
+    {
+      "scenarioId": "TC08",
+      "scenarioName": "Verify Travellers and Cabin Class selector updates count dynamically",
+      "tags": [
+        "@functional_testcase",
+        "@functional_testcase",
+        "@positive",
+        "@dynamic",
+        "@data_driven"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is logged into Amazon and on the Amazon Flights search widget"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user updates Adults and Cabin Class from test data"
+        },
+        {
+          "keyword": "Then",
+          "text": "the Travellers summary should update dynamically"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": []
+      }
+    },
+    {
+      "scenarioId": "TC09",
+      "scenarioName": "Verify Flight Offers banner loads dynamically",
+      "tags": [
+        "@functional_testcase",
+        "@functional_testcase",
+        "@positive",
+        "@dynamic"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is logged into Amazon and on the Amazon Flights search widget"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "promotional flight offer cards should render below the search widget"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": []
+      }
+    },
+    {
+      "scenarioId": "TC11",
+      "scenarioName": "Verify special characters in From box show no matching airports",
+      "tags": [
+        "@functional_testcase",
+        "@functional_testcase",
+        "@negative",
+        "@dynamic"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is logged into Amazon and on the Amazon Flights search widget"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user enters airport code \"@@@###\" in the \"From\" box"
+        },
+        {
+          "keyword": "But",
+          "text": "no matching airports should appear"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": [
+          {
+            "step": "When the user enters airport code \"@@@###\" in the \"From\" box",
+            "value": "@@@###"
+          },
+          {
+            "step": "When the user enters airport code \"@@@###\" in the \"From\" box",
+            "value": "From"
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "TC10",
+      "scenarioName": "Verify validation error when selecting identical From and To airports",
+      "tags": [
+        "@functional_testcase",
+        "@functional_testcase",
+        "@negative",
+        "@dynamic",
+        "@data_driven"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is logged into Amazon and on the Amazon Flights search widget"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user sets the same airport from test data for both From and To"
+        },
+        {
+          "keyword": "And",
+          "text": "the user clicks the Search Flights button"
+        },
+        {
+          "keyword": "But",
+          "text": "the system should block the same-city flight search"
+        },
+        {
+          "keyword": "But",
+          "text": "the user should see the same-city validation error message"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": []
+      }
+    }
+  ]
+}

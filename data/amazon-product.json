@@ -1,0 +1,246 @@
+{
+  "featureFile": "amazon-product.feature",
+  "featureTitle": "Amazon Product Details Page",
+  "featureTags": [
+    "@product"
+  ],
+  "backgroundSteps": [
+    {
+      "keyword": "Given",
+      "text": "the user is on Amazon homepage"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "AMZ_PROD_TC01",
+      "scenarioName": "Verify product details page opens",
+      "tags": [
+        "@product",
+        "@positive",
+        "@smoke"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is on Amazon homepage"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user searches for \"Samsung Galaxy S24\" and selects the first product"
+        },
+        {
+          "keyword": "Then",
+          "text": "the product details page should open"
+        },
+        {
+          "keyword": "And",
+          "text": "the product title should be displayed"
+        },
+        {
+          "keyword": "And",
+          "text": "the product image should be displayed"
+        },
+        {
+          "keyword": "And",
+          "text": "the product price should be displayed"
+        },
+        {
+          "keyword": "And",
+          "text": "the product description should be available"
+        },
+        {
+          "keyword": "And",
+          "text": "the product rating should be displayed if available"
+        },
+        {
+          "keyword": "And",
+          "text": "delivery information should be displayed if available"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": [
+          {
+            "step": "When the user searches for \"Samsung Galaxy S24\" and selects the first product",
+            "value": "Samsung Galaxy S24"
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AMZ_PROD_TC02",
+      "scenarioName": "Verify product title is displayed",
+      "tags": [
+        "@product",
+        "@positive",
+        "@functional",
+        "@dynamic"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is on Amazon homepage"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user searches for \"Samsung Galaxy S24\" and selects the first product"
+        },
+        {
+          "keyword": "Then",
+          "text": "the product title should be displayed"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": [
+          {
+            "step": "When the user searches for \"Samsung Galaxy S24\" and selects the first product",
+            "value": "Samsung Galaxy S24"
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AMZ_PROD_TC03",
+      "scenarioName": "Verify product price is displayed",
+      "tags": [
+        "@product",
+        "@positive",
+        "@functional",
+        "@dynamic"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is on Amazon homepage"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user searches for \"Samsung Galaxy S24\" and selects the first product"
+        },
+        {
+          "keyword": "Then",
+          "text": "the product price should be displayed"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": [
+          {
+            "step": "When the user searches for \"Samsung Galaxy S24\" and selects the first product",
+            "value": "Samsung Galaxy S24"
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AMZ_PROD_TC04",
+      "scenarioName": "Verify product image is displayed",
+      "tags": [
+        "@product",
+        "@positive",
+        "@functional",
+        "@dynamic"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is on Amazon homepage"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user searches for \"Samsung Galaxy S24\" and selects the first product"
+        },
+        {
+          "keyword": "Then",
+          "text": "the product image should be displayed"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": [
+          {
+            "step": "When the user searches for \"Samsung Galaxy S24\" and selects the first product",
+            "value": "Samsung Galaxy S24"
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AMZ_PROD_TC05",
+      "scenarioName": "Verify invalid product URL handling",
+      "tags": [
+        "@product",
+        "@negative",
+        "@validation"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is on Amazon homepage"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user opens invalid product URL \"https://www.amazon.in/dp/INVALID12345\" in a new tab"
+        },
+        {
+          "keyword": "But",
+          "text": "Amazon should handle the invalid product URL gracefully"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": [
+          {
+            "step": "When the user opens invalid product URL \"https://www.amazon.in/dp/INVALID12345\" in a new tab",
+            "value": "https://www.amazon.in/dp/INVALID12345"
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AMZ_PROD_TC06",
+      "scenarioName": "Verify unavailable product handling",
+      "tags": [
+        "@product",
+        "@negative",
+        "@functional"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "the user is on Amazon homepage"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "the user opens invalid product URL \"https://www.amazon.in/dp/INVALID12345\" in a new tab"
+        },
+        {
+          "keyword": "But",
+          "text": "unavailable product handling should be graceful"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": [
+          {
+            "step": "When the user opens invalid product URL \"https://www.amazon.in/dp/INVALID12345\" in a new tab",
+            "value": "https://www.amazon.in/dp/INVALID12345"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "amazon-bdd-playwright",
+  "version": "1.0.0",
+  "description": "Simple Amazon.in Shopping Cart BDD automation using Cucumber, Playwright, POM, JSON and Excel data-driven testing",
+  "scripts": {
+    "test": "node runner.js all all",
+    "test:headless": "node runner.js all all",
+    "test:headed": "node runner.js all all --headed",
+    "test:static": "cucumber-js --tags \"@TC_01\"",
+    "test:positive": "cucumber-js --tags \"@TC_02\"",
+    "test:dynamic": "cucumber-js --tags \"@TC_03\"",
+    "test:uncheck": "cucumber-js --tags \"@TC_04\"",
+    "test:negative": "cucumber-js --tags \"@TC_05\"",
+    "test:recheck": "cucumber-js --tags \"@TC_06\"",
+    "test:param": "cucumber-js --tags \"@TC_07\"",
+    "test:ddt": "cucumber-js --tags \"@TC_08\"",
+    "test:womens:chrome": "cucumber-js --config WomensClothing/cucumber.js --world-parameters \"{\\\"headless\\\":true,\\\"browser\\\":\\\"chromium\\\"}\"",
+    "test:womens:firefox": "cucumber-js --config WomensClothing/cucumber.js --world-parameters \"{\\\"headless\\\":true,\\\"browser\\\":\\\"firefox\\\"}\"",
+    "test:womens:webkit": "cucumber-js --config WomensClothing/cucumber.js --world-parameters \"{\\\"headless\\\":true,\\\"browser\\\":\\\"webkit\\\"}\"",
+    "test:audible:chromium": "cucumber-js --config Audible/cucumber.js --world-parameters \"{\\\"headless\\\":true,\\\"browser\\\":\\\"chromium\\\",\\\"recordVideo\\\":true}\"",
+    "test:audible:firefox": "cucumber-js --config Audible/cucumber.js --world-parameters \"{\\\"headless\\\":true,\\\"browser\\\":\\\"firefox\\\",\\\"recordVideo\\\":true}\"",
+    "test:audible:webkit": "cucumber-js --config Audible/cucumber.js --world-parameters \"{\\\"headless\\\":true,\\\"browser\\\":\\\"webkit\\\",\\\"recordVideo\\\":true}\"",
+    "test:audible:all": "node runner.js audible all",
+    "test:handloom": "node runner.js handloom all",
+    "test:handloom:chrome": "node runner.js handloom chromium",
+    "test:handloom:firefox": "node runner.js handloom firefox",
+    "test:handloom:webkit": "node runner.js handloom webkit",
+    "test:clearance": "node runner.js clearance all",
+    "test:clearance:chrome": "node runner.js clearance chromium",
+    "test:clearance:firefox": "node runner.js clearance firefox",
+    "test:clearance:webkit": "node runner.js clearance webkit",
+    "test:amazon:browsers": "node runner.js amazon all",
+    "test:amazon:browsers:headed": "node runner.js amazon all --headed",
+    "auth:save": "node scripts/save-auth.js"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^11.3.0",
+    "@playwright/test": "^1.52.0",
+    "cucumber-html-reporter": "^7.2.1",
+    "playwright": "^1.52.0",
+    "xlsx": "^0.18.5"
+  }
+}
