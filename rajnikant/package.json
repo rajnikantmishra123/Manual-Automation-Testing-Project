@@ -5,8 +5,18 @@
   "main": "cucumber.js",
   "scripts": {
     "save-auth": "node scripts/saveAuth.js",
-    "test": "npx cucumber-js",
-    "test:datadriven": "npx cucumber-js --tags @datadriven"
+    "save-music-auth": "node scripts/saveMusicAuth.js",
+    "test": "node scripts/runCucumber.js",
+    "test:datadriven": "node scripts/runCucumber.js --config cucumber.address.js --tags @datadriven",
+    "test:address": "node scripts/runCucumber.js --config cucumber.address.js",
+    "test:alexa": "node scripts/runCucumber.js --config cucumber.alexa.js",
+    "test:fire-tv": "node scripts/runCucumber.js --config cucumber.fire-tv.js",
+    "test:prime-video": "node scripts/runCucumber.js --config cucumber.prime-video.js",
+    "test:amazon-music": "node scripts/runCucumber.js --config cucumber.amazon-music.js",
+    "test:cross-browser": "node scripts/runCrossBrowser.js",
+    "test:cross-browser:chromium": "node scripts/runCrossBrowser.js chromium",
+    "test:cross-browser:firefox": "node scripts/runCrossBrowser.js firefox",
+    "test:cross-browser:webkit": "node scripts/runCrossBrowser.js webkit"
   },
   "keywords": [
     "cucumber",
@@ -21,5 +31,9 @@
     "@cucumber/cucumber": "^12.8.0",
     "playwright": "^1.59.1",
     "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "cucumber-js-extent": "^0.1.0",
+    "multiple-cucumber-html-reporter": "^4.7.1"
   }
 }

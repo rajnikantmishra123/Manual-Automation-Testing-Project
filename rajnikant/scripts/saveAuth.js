@@ -29,63 +29,43 @@ async function saveAuth() {
   const page = await context.newPage();
 
   console.log('Opening Amazon Your Addresses (will redirect to Sign-In)...');
-  await page.goto(ADDRESSES_URL, { waitUntil: 'domcontentloaded' });
+  await page.goto(ADDRESSES_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
 
-  // Step 1: Enter email if sign-in page is shown
-  const emailInput = page.locator('#ap_email, #ap_email_login').first();
-  if (await emailInput.isVisible({ timeout: 10000 }).catch(() => false)) {
-    console.log(`Entering email: ${email}`);
-    await emailInput.fill(email);
-    await page.locator('#continue input[type="submit"], input#continue, #continue').first().click();
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(1500);
-  }
+  let credentialsSubmitted = false;
+  const deadline = Date.now() + 10 * 60 * 1000;
 
-  // Check if Amazon gated before password (e.g. CAPTCHA / puzzle / verification)
-  const currentUrlAfterEmail = page.url();
-  if (
-    currentUrlAfterEmail.includes('/ap/cvf') ||
-    (await page.locator('#auth-captcha-image, [name="cvf_captcha_input"]').first().isVisible().catch(() => false))
-  ) {
-    console.log('BLOCKED_BY_VERIFICATION: Amazon requested CAPTCHA or verification after email.');
-    await page.screenshot({ path: path.join(__dirname, '..', 'screenshots', 'login-gate.png') });
-    await browser.close();
-    process.exit(2);
-  }
+  while (Date.now() < deadline) {
+    if (page.url().includes('/a/addresses') && await page.locator('#ya-myab-address-add-link').isVisible().catch(() => false)) {
+      await context.storageState({ path: AUTH_FILE });
+      console.log(`Signed-in session saved successfully to: ${AUTH_FILE}`);
+      await browser.close();
+      return;
+    }
 
-  // Step 2: Enter password
-  const passwordInput = page.locator('#ap_password').first();
-  if (await passwordInput.isVisible({ timeout: 10000 }).catch(() => false)) {
-    console.log('Entering password...');
-    await passwordInput.fill(password);
-    await page.locator('#signInSubmit').first().click();
-    await page.waitForLoadState('domcontentloaded');
+    const emailInput = page.locator('#ap_email, #ap_email_login').first();
+    if (!credentialsSubmitted && await emailInput.isVisible({ timeout: 1000 }).catch(() => false)) {
+      await emailInput.fill(email);
+      await page.locator('#continue input[type="submit"], input#continue, #continue').first().click();
+      await page.waitForTimeout(1500);
+    }
+
+    const passwordInput = page.locator('#ap_password').first();
+    if (!credentialsSubmitted && await passwordInput.isVisible({ timeout: 1000 }).catch(() => false)) {
+      console.log('Password entered automatically. Complete any Passkey, OTP or CAPTCHA prompt manually.');
+      await passwordInput.fill(password);
+      await page.locator('#signInSubmit').first().click();
+      credentialsSubmitted = true;
+      await page.waitForTimeout(3000);
+    } else if (page.url().includes('/ap/') && (await page.locator('body').innerText().catch(() => '')).match(/passkey|otp|verification|captcha|puzzle|approve/i)) {
+      console.log('Amazon verification is open. Complete the Passkey, OTP or CAPTCHA in the browser.');
+    }
+
     await page.waitForTimeout(3000);
   }
 
-  const finalUrl = page.url();
-  const bodyText = await page.locator('body').innerText().catch(() => '');
-
-  // Check if Amazon asks for OTP / 2FA / CAPTCHA / Puzzle
-  if (
-    finalUrl.includes('/ap/mfa') ||
-    finalUrl.includes('/ap/cvf') ||
-    finalUrl.includes('/ap/signin') ||
-    /enter otp|verification code|solve this puzzle|two-step verification|approve the notification/i.test(bodyText)
-  ) {
-    console.log(`BLOCKED_BY_VERIFICATION: Amazon requires manual verification/OTP/CAPTCHA at URL: ${finalUrl}`);
-    await page.screenshot({ path: path.join(__dirname, '..', 'screenshots', 'login-gate.png') });
-    await browser.close();
-    process.exit(2);
-  }
-
-  // Verify Your Addresses loaded
-  await page.goto(ADDRESSES_URL, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#ya-myab-address-add-link', { timeout: 15000 });
-
-  await context.storageState({ path: AUTH_FILE });
-  console.log(`Signed-in session saved successfully to: ${AUTH_FILE}`);
+  await page.screenshot({ path: path.join(__dirname, '..', 'screenshots', 'login-gate.png') });
   await browser.close();
+  throw new Error('Timed out waiting for successful Amazon login. Complete verification and try again.');
 }
 
 saveAuth().catch((err) => {

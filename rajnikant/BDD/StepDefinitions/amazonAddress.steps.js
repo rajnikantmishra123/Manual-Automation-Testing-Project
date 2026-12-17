@@ -112,8 +112,8 @@ Then('each dataset from JSON should produce its expected validation result', asy
 // ==================== AMZ_ADDR_TC04 (Data-Driven - Excel) ====================
 When(
   'the user executes address form validation for all datasets in Excel {string}',
-  async function (excelFileName) {
-    const rows = readExcelData(excelFileName, 'AddressTestData');
+  async function (excelFilePath) {
+    const rows = readExcelData(excelFilePath, 'AddressTestData');
     this.excelResults = await runDataDrivenValidation(this.addressActions, rows);
   }
 );

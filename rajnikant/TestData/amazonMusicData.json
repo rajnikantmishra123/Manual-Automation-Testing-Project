@@ -1,0 +1,22 @@
+{
+  "dataDrivenDatasets": [
+    {
+      "datasetName": "Arijit Singh valid search",
+      "searchTerm": "Arijit Singh",
+      "expectedText": "Arijit",
+      "expectedStatus": "valid"
+    },
+    {
+      "datasetName": "Bollywood valid search",
+      "searchTerm": "Bollywood",
+      "expectedText": "Bollywood",
+      "expectedStatus": "valid"
+    },
+    {
+      "datasetName": "Unavailable music",
+      "searchTerm": "zzzz-unavailable-amazon-music-zzzz",
+      "expectedText": "music",
+      "expectedStatus": "invalid"
+    }
+  ]
+}

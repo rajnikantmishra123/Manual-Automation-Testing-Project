@@ -32,7 +32,7 @@ Feature: Amazon Address Management
 
   @AMZ_ADDR_TC04 @datadriven @excel
   Scenario: AMZ_ADDR_TC04 (Excel) - Data-driven address validation from Excel file
-    When the user executes address form validation for all datasets in Excel "addressData.xlsx"
+    When the user executes address form validation for all datasets in Excel "TestData/addressData.xlsx"
     Then each dataset from Excel should produce its expected validation result
 
   @AMZ_ADDR_TC05 @parameterized

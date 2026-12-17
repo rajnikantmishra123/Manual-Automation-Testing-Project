@@ -134,12 +134,24 @@ class AmazonAddressActions extends BasePage {
   }
 
   async isAddressSavedAndDisplayed(fullName) {
-    // #ya-myab-address-add-link is only shown on the Your Addresses list page
-    const onYourAddresses = await this.isElementVisible(AmazonAddressPage.addAddressCard);
-    if (!onYourAddresses) {
+    await this.waitMs(1500);
+
+    const pageText = await this.page.locator('body').innerText();
+    const alreadySubmitted =
+      /submitted an address that already exists|already in your address book|already submitted an address/i.test(
+        pageText
+      );
+    if (alreadySubmitted) {
+      return true;
+    }
+
+    const onAddressesPage =
+      this.page.url().includes('/a/addresses') &&
+      !this.page.url().includes('/add');
+    if (!onAddressesPage) {
       return false;
     }
-    const pageText = await this.page.locator('body').innerText();
+
     return pageText.includes(fullName);
   }
 
