@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Cucumber: Run Amazon address feature",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/@cucumber/cucumber/bin/cucumber.js",
+      "cwd": "${workspaceFolder}/rajnikant",
+      "args": [
+        "--config",
+        "cucumber.js",
+        "BDD/features/amazon-address.feature"
+      ],
+      "console": "internalConsole",
+      "outputCapture": "std",
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
+    }
+  ]
+}

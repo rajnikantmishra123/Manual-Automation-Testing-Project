@@ -1,0 +1,22 @@
+{
+  "dataDrivenDatasets": [
+    {
+      "datasetName": "Echo Dot valid search",
+      "searchTerm": "Echo Dot",
+      "expectedText": "Echo",
+      "expectedStatus": "valid"
+    },
+    {
+      "datasetName": "Echo Pop valid search",
+      "searchTerm": "Echo Pop",
+      "expectedText": "Echo",
+      "expectedStatus": "valid"
+    },
+    {
+      "datasetName": "Unavailable Alexa device",
+      "searchTerm": "zzzz-unavailable-alexa-device-zzzz",
+      "expectedText": "Echo",
+      "expectedStatus": "invalid"
+    }
+  ]
+}

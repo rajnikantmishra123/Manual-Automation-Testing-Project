@@ -1,0 +1,263 @@
+{
+  "featureFile": "amazon-pay.feature",
+  "featureTitle": "Amazon Pay Mobile Recharge Functionality",
+  "featureTags": [],
+  "backgroundSteps": [
+    {
+      "keyword": "Given",
+      "text": "User navigates to Amazon homepage"
+    },
+    {
+      "keyword": "And",
+      "text": "User navigates to Amazon Pay section"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "AMZ_PAY_TC01",
+      "scenarioName": "Verify Mobile Recharge option is accessible",
+      "tags": [
+        "@Dynamic",
+        "@Positive",
+        "@Smoke",
+        "@Functional"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "User navigates to Amazon homepage"
+        },
+        {
+          "keyword": "And",
+          "text": "User navigates to Amazon Pay section"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "User clicks on Mobile Recharge link"
+        },
+        {
+          "keyword": "Then",
+          "text": "Mobile Recharge page should be displayed"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": []
+      }
+    },
+    {
+      "scenarioId": "AMZ_PAY_TC02",
+      "scenarioName": "Verify mobile number field accepts a valid 10-digit mobile number",
+      "tags": [
+        "@Dynamic",
+        "@Positive",
+        "@Regression",
+        "@DataDriven"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "User navigates to Amazon homepage"
+        },
+        {
+          "keyword": "And",
+          "text": "User navigates to Amazon Pay section"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "And",
+          "text": "User clicks on Mobile Recharge link"
+        },
+        {
+          "keyword": "When",
+          "text": "User enters mobile number \"<mobileNumber>\""
+        },
+        {
+          "keyword": "Then",
+          "text": "User should be allowed to proceed to the next step"
+        }
+      ],
+      "testData": {
+        "examples": [
+          {
+            "mobileNumber": "9876543210"
+          }
+        ],
+        "inlineValues": [
+          {
+            "step": "When User enters mobile number \"<mobileNumber>\"",
+            "value": "<mobileNumber>"
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AMZ_PAY_TC03",
+      "scenarioName": "Verify invalid mobile number after entering a valid number",
+      "tags": [
+        "@Dynamic",
+        "@Negative",
+        "@Validation"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "User navigates to Amazon homepage"
+        },
+        {
+          "keyword": "And",
+          "text": "User navigates to Amazon Pay section"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "And",
+          "text": "User clicks on Mobile Recharge link"
+        },
+        {
+          "keyword": "When",
+          "text": "User enters mobile number \"9876543210\""
+        },
+        {
+          "keyword": "Then",
+          "text": "User should be allowed to proceed to the next step"
+        },
+        {
+          "keyword": "When",
+          "text": "User enters invalid mobile number \"ABCDEFGHIJ\""
+        },
+        {
+          "keyword": "But",
+          "text": "User should see validation message \"Please enter a 10-digit mobile number.\""
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": [
+          {
+            "step": "When User enters mobile number \"9876543210\"",
+            "value": "9876543210"
+          },
+          {
+            "step": "When User enters invalid mobile number \"ABCDEFGHIJ\"",
+            "value": "ABCDEFGHIJ"
+          },
+          {
+            "step": "But User should see validation message \"Please enter a 10-digit mobile number.\"",
+            "value": "Please enter a 10-digit mobile number."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AMZ_PAY_TC04",
+      "scenarioName": "Verify validation messages for invalid mobile number inputs",
+      "tags": [
+        "@Dynamic",
+        "@Negative",
+        "@Validation",
+        "@DataDriven",
+        "@BoundaryValue"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "User navigates to Amazon homepage"
+        },
+        {
+          "keyword": "And",
+          "text": "User navigates to Amazon Pay section"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "And",
+          "text": "User clicks on Mobile Recharge link"
+        },
+        {
+          "keyword": "When",
+          "text": "User enters mobile number \"<inputType>\""
+        },
+        {
+          "keyword": "And",
+          "text": "User clicks on Continue button"
+        },
+        {
+          "keyword": "But",
+          "text": "User should see validation message \"<expectedMessage>\""
+        }
+      ],
+      "testData": {
+        "examples": [
+          {
+            "inputType": "ABCDEFGHIJ",
+            "expectedMessage": "Please enter a 10-digit mobile number"
+          },
+          {
+            "inputType": "@#$%&*",
+            "expectedMessage": "Please enter a 10-digit mobile number"
+          },
+          {
+            "inputType": "987654321",
+            "expectedMessage": "Please enter a 10-digit mobile number"
+          },
+          {
+            "inputType": "98765432101",
+            "expectedMessage": ""
+          }
+        ],
+        "inlineValues": [
+          {
+            "step": "When User enters mobile number \"<inputType>\"",
+            "value": "<inputType>"
+          },
+          {
+            "step": "But User should see validation message \"<expectedMessage>\"",
+            "value": "<expectedMessage>"
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AMZ_PAY_TC07",
+      "scenarioName": "Verify validation when the mobile number field is left empty",
+      "tags": [
+        "@Dynamic",
+        "@Negative",
+        "@Validation",
+        "@NegativeTesting"
+      ],
+      "backgroundSteps": [
+        {
+          "keyword": "Given",
+          "text": "User navigates to Amazon homepage"
+        },
+        {
+          "keyword": "And",
+          "text": "User navigates to Amazon Pay section"
+        }
+      ],
+      "steps": [
+        {
+          "keyword": "And",
+          "text": "User clicks on Mobile Recharge link"
+        },
+        {
+          "keyword": "When",
+          "text": "User clicks on Continue button without entering mobile number"
+        },
+        {
+          "keyword": "But",
+          "text": "the empty mobile number should not proceed"
+        }
+      ],
+      "testData": {
+        "examples": [],
+        "inlineValues": []
+      }
+    }
+  ]
+}

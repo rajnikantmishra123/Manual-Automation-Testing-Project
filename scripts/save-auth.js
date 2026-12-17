@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const { loadEnvFile } = require('../util/helpers');
+const { loadEnvFile } = require('../utils/helpers');
 
 // Amazon sign-in URL provided by the user
 const SIGN_IN_URL =
@@ -78,8 +78,8 @@ async function saveAuthSession() {
     await context.storageState({ path: AUTH_FILE });
     console.log(`Signed in (${greeting}). Session saved to auth-state.json!`);
   } catch (err) {
-    fs.mkdirSync(path.join(__dirname, '..', 'screenshots'), { recursive: true });
-    await page.screenshot({ path: path.join(__dirname, '..', 'screenshots', 'auth-debug.png') }).catch(() => {});
+    fs.mkdirSync(path.join(__dirname, '..', 'reports', 'screenshots'), { recursive: true });
+    await page.screenshot({ path: path.join(__dirname, '..', 'reports', 'screenshots', 'auth-debug.png') }).catch(() => {});
     throw err;
   } finally {
     await context.close().catch(() => {});

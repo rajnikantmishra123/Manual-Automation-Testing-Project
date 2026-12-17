@@ -3,6 +3,7 @@ node_modules/
 auth-state.json
 reports/
 screenshots/
+videos/
 test-results/
 playwright-report/
 ~$*.xlsx
