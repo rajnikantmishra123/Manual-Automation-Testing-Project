@@ -1,7 +1,0 @@
-node_modules/
-auth/
-reports/
-playwright-report/
-test-results/
-.env
-*.log

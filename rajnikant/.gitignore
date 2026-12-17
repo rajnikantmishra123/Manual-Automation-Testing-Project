@@ -1,9 +1,0 @@
-node_modules/
-reports/*.html
-reports/*.json
-reports/extent-report/
-screenshots/*.png
-videos/*.webm
-auth-state.json
-.env
-.DS_Store
