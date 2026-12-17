@@ -31,7 +31,7 @@ Feature: Amazon Pay Health Insurance Age Validation
     And the user adds the selected member
     And the user enters age "999"
     And the user clicks Check Premium
-    Then the age validation message should be "Age should be 100 years or younger"
+    But the age validation message should be "Age should be 100 years or younger"
 
   @Negative @BoundaryValue
   Scenario: AMZ_HEALTH_TC05 Verify age field rejects zero
@@ -40,7 +40,7 @@ Feature: Amazon Pay Health Insurance Age Validation
     And the user adds the selected member
     And the user enters age "0"
     And the user clicks Check Premium
-    Then the age validation message should be "Age should be 18 years or older"
+    But the age validation message should be "Age should be 18 years or older"
 
   @Negative @DataDriven @Validation
   Scenario Outline: AMZ_HEALTH_TC06 Verify age field rejects alphabetic characters
@@ -49,7 +49,7 @@ Feature: Amazon Pay Health Insurance Age Validation
     And the user adds the selected member
     And the user enters age "<age>"
     And the user clicks Check Premium
-    Then the age validation message should be "Please enter valid age"
+    But the age validation message should be "Please enter valid age"
 
     Examples:
       | age   |
@@ -62,4 +62,4 @@ Feature: Amazon Pay Health Insurance Age Validation
     And the user adds the selected member
     And the user enters age ""
     And the user clicks Check Premium
-    Then the age validation message should be "Please enter age"
+    But the age validation message should be "Please enter age"

@@ -1,6 +1,17 @@
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('@playwright/test');
-const testData = require('../../tests/BaseClass/testData');
+const loadTestData = require('../../tests/BaseClass/testData');
+const loadPriceData = require('../../tests/BaseClass/priceData');
+
+Given('Excel test data is read from {string}', function (filePath) {
+  if (this.amazonPriceActions) {
+    this.amazonPriceActions.setPriceData(loadPriceData(filePath));
+    return;
+  }
+
+  this.testData = loadTestData(filePath);
+  this.flightsActions.setTestData(this.testData);
+});
 
 Given('the user is logged into Amazon and on the Amazon Flights search widget', async function () {
   await this.flightsActions.navigateToFlights();
@@ -32,8 +43,8 @@ Then('the airport suggestion for {string} should appear dynamically', async func
 });
 
 When('the user sets From and To airports from test data', async function () {
-  await this.flightsActions.selectFromAirport(testData.fromAirport.code);
-  await this.flightsActions.selectToAirport(testData.toAirport.code);
+  await this.flightsActions.selectFromAirport(this.testData.fromAirport.code);
+  await this.flightsActions.selectToAirport(this.testData.toAirport.code);
 });
 
 When('the user clicks the Swap arrows icon', async function () {
@@ -43,8 +54,8 @@ When('the user clicks the Swap arrows icon', async function () {
 Then('the From and To airports should be interchanged dynamically', async function () {
   const fromText = await this.flightsActions.getFromText();
   const toText = await this.flightsActions.getToText();
-  expect(fromText).toContain(testData.toAirport.code);
-  expect(toText).toContain(testData.fromAirport.code);
+  expect(fromText).toContain(this.testData.toAirport.code);
+  expect(toText).toContain(this.testData.fromAirport.code);
 });
 
 When('the user selects the Round Trip option', async function () {
@@ -59,24 +70,32 @@ When('the user switches back to the One Way option', async function () {
   await this.flightsActions.selectOneWay();
 });
 
+When('the user selects departure date {string}', async function (date) {
+  await this.flightsActions.selectDepartureDate(date);
+});
+
+Then('the selected departure date should be {string}', async function (date) {
+  await this.flightsActions.verifyDepartureDate(date);
+});
+
 Then('the Return date field should revert to inactive state', async function () {
   await this.flightsActions.verifyReturnDateDisabled();
 });
 
 When('the user updates Adults and Cabin Class from test data', async function () {
   await this.flightsActions.selectTravellersAndCabin(
-    testData.travellers.adults,
-    testData.travellers.cabinClass
+    this.testData.travellers.adults,
+    this.testData.travellers.cabinClass
   );
 });
 
 Then('the Travellers summary should update dynamically', async function () {
   const summary = await this.flightsActions.getTravellersSummary();
-  expect(summary).toContain(testData.travellers.expectedSummary);
+  expect(summary).toContain(this.testData.travellers.expectedSummary);
 });
 
 When('the user sets the same airport from test data for both From and To', async function () {
-  const sameCode = testData.negativeSameCity.code;
+  const sameCode = this.testData.negativeSameCity.code;
   await this.flightsActions.selectFromAirport(sameCode);
   await this.flightsActions.selectToAirport(sameCode);
 });
@@ -90,7 +109,9 @@ Then('the system should block the same-city flight search', async function () {
 });
 
 Then('the user should see the same-city validation error message', async function () {
-  await this.flightsActions.verifySameCityValidationError(testData.negativeSameCity.expectedError);
+  await this.flightsActions.verifySameCityValidationError(
+    this.testData.negativeSameCity.expectedError
+  );
 });
 
 Then(

@@ -36,6 +36,13 @@ class AmazonBooksPage extends BasePage {
       '[data-cy="title-recipe"] a[href*="/dp/"]'
     );
     this.sortSelect = page.locator('select[name="s"]');
+    this.sortDropdownTrigger = page
+      .locator('span[data-action="a-dropdown-button"]')
+      .filter({ hasText: /Sort by/i })
+      .first();
+    this.sortPriceLowToHighOption = page
+      .locator('#s-result-sort-select_1, a.a-dropdown-link:has-text("Price: Low to High")')
+      .first();
     this.kindleUnlimitedFilterLink = page.locator(
       'a[href*="p_n_feature_nineteen_browse-bin"]'
     ).filter({ hasText: /Kindle Unlimited/i }).first();

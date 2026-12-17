@@ -8,6 +8,7 @@ When(
   'the user searches for {string} and selects the first product',
   async function (productName) {
     await this.amazonProductActions.openFirstProduct(productName);
+    this.page = this.amazonProductActions.page;
   }
 );
 

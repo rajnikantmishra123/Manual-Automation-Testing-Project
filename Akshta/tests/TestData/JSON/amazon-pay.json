@@ -130,7 +130,7 @@
           "text": "User enters invalid mobile number \"ABCDEFGHIJ\""
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "User should see validation message \"Please enter a 10-digit mobile number.\""
         }
       ],
@@ -146,7 +146,7 @@
             "value": "ABCDEFGHIJ"
           },
           {
-            "step": "Then User should see validation message \"Please enter a 10-digit mobile number.\"",
+            "step": "But User should see validation message \"Please enter a 10-digit mobile number.\"",
             "value": "Please enter a 10-digit mobile number."
           }
         ]
@@ -186,7 +186,7 @@
           "text": "User clicks on Continue button"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "User should see validation message \"<expectedMessage>\""
         }
       ],
@@ -215,7 +215,7 @@
             "value": "<inputType>"
           },
           {
-            "step": "Then User should see validation message \"<expectedMessage>\"",
+            "step": "But User should see validation message \"<expectedMessage>\"",
             "value": "<expectedMessage>"
           }
         ]
@@ -250,7 +250,7 @@
           "text": "User clicks on Continue button without entering mobile number"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "the empty mobile number should not proceed"
         }
       ],

@@ -23,11 +23,11 @@ public static class BrowserWindowPosition {
 '@
 
 $browserDefinitions = @{
-  chromium = @{ ProcessName = 'chrome'; TitlePattern = '*Google Chrome for Testing*' }
-  firefox = @{ ProcessName = 'firefox'; TitlePattern = 'Nightly' }
-  webkit = @{ ProcessName = 'Playwright'; TitlePattern = 'Playwright' }
-  brave = @{ ProcessName = 'brave'; TitlePattern = 'about:blank - Brave' }
-  edge = @{ ProcessName = 'msedge'; TitlePattern = '*Microsoft*Edge*' }
+  chromium = @{ ProcessName = 'chrome'; TitlePattern = '*' }
+  firefox = @{ ProcessName = 'firefox'; TitlePattern = '*' }
+  webkit = @{ ProcessName = 'Playwright'; TitlePattern = '*' }
+  brave = @{ ProcessName = 'brave'; TitlePattern = '*' }
+  edge = @{ ProcessName = 'msedge'; TitlePattern = '*' }
 }
 
 function Get-BrowserProcess([hashtable]$Definition) {
@@ -74,6 +74,12 @@ $positions = @(
 
 foreach ($position in $positions) {
   $browserName = $position.Name
+
+  if ($browserName -eq 'webkit') {
+    Write-Warning 'WebKit does not expose a desktop window on this system; its scenario recording will use Playwright video.'
+    continue
+  }
+
   $definition = $browserDefinitions[$browserName]
   $process = Get-BrowserProcess $definition
 

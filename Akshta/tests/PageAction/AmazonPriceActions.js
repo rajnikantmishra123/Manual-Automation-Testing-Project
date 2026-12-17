@@ -1,11 +1,25 @@
 const { expect } = require('@playwright/test');
 const AmazonPricePage = require('../PageObject/AmazonPricePage');
-const priceData = require('../BaseClass/priceData');
 
 class AmazonPriceActions {
   constructor(page) {
     this.page = page;
     this.pricePage = new AmazonPricePage(page);
+    this._priceData = null;
+  }
+
+  setPriceData(priceData) {
+    if (!priceData || typeof priceData !== 'object') {
+      throw new TypeError('Price test data must be an object');
+    }
+    this._priceData = priceData;
+  }
+
+  get priceData() {
+    if (!this._priceData) {
+      throw new Error('Price test data has not been loaded from an Excel file');
+    }
+    return this._priceData;
   }
 
   async verifyAmazonHomepage() {
@@ -16,7 +30,7 @@ class AmazonPriceActions {
   }
 
   async searchForProducts() {
-    await this.pricePage.searchInput.fill(priceData.searchTerm);
+    await this.pricePage.searchInput.fill(this.priceData.searchTerm);
     await this.pricePage.searchButton.click();
     await this.page.waitForURL(/\/s\?/, { timeout: 30000 });
     await expect(this.pricePage.minimumRange).toBeVisible({
@@ -25,32 +39,32 @@ class AmazonPriceActions {
   }
 
   async applyMinimumPrice() {
-    await this.applyRangeSlider(priceData.minimum, null);
+    await this.applyRangeSlider(this.priceData.minimum, null);
   }
 
   async applyMaximumPrice() {
-    await this.applyRangeSlider(null, priceData.maximum);
+    await this.applyRangeSlider(null, this.priceData.maximum);
   }
 
   async applyCustomPriceRange() {
     await this.applyRangeSlider(
-      priceData.minimum,
-      priceData.maximum
+      this.priceData.minimum,
+      this.priceData.maximum
     );
   }
 
   async applyInvalidPriceRange() {
     await this.applyPriceRange(
-      priceData.invalidMinimum,
-      priceData.invalidMaximum,
+      this.priceData.invalidMinimum,
+      this.priceData.invalidMaximum,
       true
     );
   }
 
   async applyZeroPriceRange() {
     await this.applyPriceRange(
-      priceData.zero,
-      priceData.zero,
+      this.priceData.zero,
+      this.priceData.zero,
       true
     );
   }
@@ -173,18 +187,18 @@ class AmazonPriceActions {
 
   async verifyMinimumPriceApplied() {
     const rh = new URL(this.page.url()).searchParams.get('rh');
-    expect(rh).toBe(`p_36:${priceData.minimum * 100}-`);
+    expect(rh).toBe(`p_36:${this.priceData.minimum * 100}-`);
   }
 
   async verifyMaximumPriceApplied() {
     const rh = new URL(this.page.url()).searchParams.get('rh');
-    expect(rh).toBe(`p_36:-${priceData.maximum * 100}`);
+    expect(rh).toBe(`p_36:-${this.priceData.maximum * 100}`);
   }
 
   async verifyProductsInRange() {
     const rh = new URL(this.page.url()).searchParams.get('rh');
     expect(rh).toBe(
-      `p_36:${priceData.minimum * 100}-${priceData.maximum * 100}`
+      `p_36:${this.priceData.minimum * 100}-${this.priceData.maximum * 100}`
     );
     await expect(this.pricePage.resultCards.first()).toBeVisible({
       timeout: 30000,
@@ -197,8 +211,8 @@ class AmazonPriceActions {
 
     expect(parsedPrices.length).toBeGreaterThan(0);
     for (const price of parsedPrices) {
-      expect(price).toBeGreaterThanOrEqual(priceData.minimum);
-      expect(price).toBeLessThanOrEqual(priceData.maximum);
+      expect(price).toBeGreaterThanOrEqual(this.priceData.minimum);
+      expect(price).toBeLessThanOrEqual(this.priceData.maximum);
     }
   }
 

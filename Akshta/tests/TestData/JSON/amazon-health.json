@@ -161,7 +161,7 @@
           "text": "the user clicks Check Premium"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "the age validation message should be \"Age should be 100 years or younger\""
         }
       ],
@@ -173,7 +173,7 @@
             "value": "999"
           },
           {
-            "step": "Then the age validation message should be \"Age should be 100 years or younger\"",
+            "step": "But the age validation message should be \"Age should be 100 years or younger\"",
             "value": "Age should be 100 years or younger"
           }
         ]
@@ -215,7 +215,7 @@
           "text": "the user clicks Check Premium"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "the age validation message should be \"Age should be 18 years or older\""
         }
       ],
@@ -227,7 +227,7 @@
             "value": "0"
           },
           {
-            "step": "Then the age validation message should be \"Age should be 18 years or older\"",
+            "step": "But the age validation message should be \"Age should be 18 years or older\"",
             "value": "Age should be 18 years or older"
           }
         ]
@@ -270,7 +270,7 @@
           "text": "the user clicks Check Premium"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "the age validation message should be \"Please enter valid age\""
         }
       ],
@@ -286,7 +286,7 @@
             "value": "<age>"
           },
           {
-            "step": "Then the age validation message should be \"Please enter valid age\"",
+            "step": "But the age validation message should be \"Please enter valid age\"",
             "value": "Please enter valid age"
           }
         ]
@@ -328,7 +328,7 @@
           "text": "the user clicks Check Premium"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "the age validation message should be \"Please enter age\""
         }
       ],
@@ -340,7 +340,7 @@
             "value": ""
           },
           {
-            "step": "Then the age validation message should be \"Please enter age\"",
+            "step": "But the age validation message should be \"Please enter age\"",
             "value": "Please enter age"
           }
         ]

@@ -33,9 +33,9 @@ Feature: Amazon Product Details Page
   @negative @validation
   Scenario: AMZ_PROD_TC05 Verify invalid product URL handling
     When the user opens invalid product URL "https://www.amazon.in/dp/INVALID12345" in a new tab
-    Then Amazon should handle the invalid product URL gracefully
+    But Amazon should handle the invalid product URL gracefully
 
   @negative @functional
   Scenario: AMZ_PROD_TC06 Verify unavailable product handling
     When the user opens invalid product URL "https://www.amazon.in/dp/INVALID12345" in a new tab
-    Then unavailable product handling should be graceful
+    But unavailable product handling should be graceful

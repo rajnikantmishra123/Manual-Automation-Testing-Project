@@ -84,6 +84,14 @@ const { defineConfig } = require('@playwright/test');
 module.exports = defineConfig({
   testDir: './tests',
   timeout: 120000,
+  reporter: [
+    ['list'],
+    ['./utils/extentReporter.js', {
+      projectName: 'Amazon Scenarios',
+      suiteName: 'Playwright Automation Suite',
+      outputDir: 'reports/extent-report',
+    }],
+  ],
   use: {
     baseURL: 'https://www.amazon.in',
     headless: false,

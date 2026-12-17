@@ -12,6 +12,7 @@ class CustomWorld extends World {
     this.amazonHealthActions = null;
     this.amazonPriceActions = null;
     this.amazonBooksActions = null;
+    this.scenarioVideo = null;
   }
 }
 

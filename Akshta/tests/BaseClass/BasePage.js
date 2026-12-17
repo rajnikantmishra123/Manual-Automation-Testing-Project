@@ -1,3 +1,5 @@
+const { normalizeText } = require('../../utils');
+
 class BasePage {
   constructor(page) {
     this.page = page;
@@ -23,7 +25,7 @@ class BasePage {
   async getText(locator) {
     const element = typeof locator === 'string' ? this.page.locator(locator).first() : locator.first();
     await element.waitFor({ state: 'visible', timeout: 15000 });
-    return (await element.innerText()).trim();
+    return normalizeText(await element.innerText());
   }
 
   async isVisible(locator, timeout = 5000) {

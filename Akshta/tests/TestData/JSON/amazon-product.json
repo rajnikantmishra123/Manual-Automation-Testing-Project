@@ -194,7 +194,7 @@
           "text": "the user opens invalid product URL \"https://www.amazon.in/dp/INVALID12345\" in a new tab"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "Amazon should handle the invalid product URL gracefully"
         }
       ],
@@ -228,7 +228,7 @@
           "text": "the user opens invalid product URL \"https://www.amazon.in/dp/INVALID12345\" in a new tab"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "unavailable product handling should be graceful"
         }
       ],

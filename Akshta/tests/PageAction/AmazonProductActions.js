@@ -19,20 +19,37 @@ class AmazonProductActions {
   async openFirstProduct(productName) {
     await this.productPage.searchInput.fill(productName);
     await this.productPage.searchButton.click();
-    await this.page.waitForURL(/\/s\?/, { timeout: 30000 });
+    await this.page.waitForURL(/\/s\?/, {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000,
+    });
     await expect(this.productPage.searchResultLinks.first()).toBeVisible({
       timeout: 30000,
     });
 
-    const [productPage] = await Promise.all([
-      this.page.waitForEvent('popup', { timeout: 30000 }),
-      this.productPage.searchResultLinks.first().click(),
-    ]);
-    await productPage.waitForLoadState('domcontentloaded', {
-      timeout: 30000,
+    // Keep navigation in the same tab so scenario video and end screenshots capture the product page.
+    await this.productPage.searchResultLinks.first().evaluate((link) => {
+      link.removeAttribute('target');
     });
-    this.page = productPage;
-    this.productPage = new AmazonProductPage(productPage);
+    const popupPromise = this.page
+      .waitForEvent('popup', { timeout: 5000 })
+      .catch(() => null);
+    await this.productPage.searchResultLinks.first().click();
+
+    const popup = await popupPromise;
+    if (popup) {
+      await popup.waitForLoadState('domcontentloaded', {
+        timeout: 30000,
+      });
+      this.page = popup;
+      this.productPage = new AmazonProductPage(popup);
+    } else {
+      await this.page.waitForURL(/\/(?:dp|gp\/product|gp\/aw\/d)\//, {
+        waitUntil: 'domcontentloaded',
+        timeout: 30000,
+      });
+    }
+
     await expect(this.productPage.productTitle).toBeVisible({
       timeout: 30000,
     });

@@ -1,33 +1,24 @@
 const { spawn } = require('child_process');
 const path = require('path');
-const fs = require('node:fs');
-const {
-  startWholeScreenRecording,
-  stopWholeScreenRecording,
-} = require('./desktop-recording');
 const {
   resolveBrowserSelection,
 } = require('./browser-support');
 
 const supportedBrowsers = ['chromium', 'firefox', 'webkit'];
 const rawArgs = process.argv.slice(2);
-const browserArg = rawArgs.find((arg) =>
-  arg.startsWith('--browser=')
-);
+const browserArg = rawArgs.find((arg) => arg.startsWith('--browser='));
+const parallel = rawArgs.includes('--parallel');
 const cucumberArgs = rawArgs.filter(
-  (arg) => !arg.startsWith('--browser=')
+  (arg) => !arg.startsWith('--browser=') && arg !== '--parallel'
 );
 
 let browsers;
 try {
-  const requestedBrowser = browserArg
-    ? browserArg.split('=')[1]
-    : undefined;
+  const requestedBrowser = browserArg ? browserArg.split('=')[1] : undefined;
   browsers = resolveBrowserSelection(requestedBrowser);
 } catch (error) {
   console.error(
-    `${error.message}. ` +
-      `Use one of: ${supportedBrowsers.join(', ')}, all`
+    `${error.message}. Use one of: ${supportedBrowsers.join(', ')}, all`
   );
   process.exit(1);
 }
@@ -44,20 +35,6 @@ const cucumberBin = path.join(
   'bin',
   'cucumber.js'
 );
-const combinedRoot = path.resolve(
-  process.cwd(),
-  'test-artifacts',
-  'combined'
-);
-const browserLayoutReadyFile = path.join(
-  combinedRoot,
-  'window-layout-ready'
-);
-const combinedRecordingFile = path.join(
-  combinedRoot,
-  'full-screen-recording.webm'
-);
-const combinedMode = browsers.length === 3;
 
 function runBrowser(browserName) {
   return new Promise((resolve, reject) => {
@@ -71,14 +48,6 @@ function runBrowser(browserName) {
           ...process.env,
           BROWSER: browserName,
           HEADLESS: process.env.HEADLESS || 'false',
-          ...(combinedMode
-            ? {
-                COMBINED_RECORDING: 'true',
-                SKIP_SCREEN_RECORDING: 'true',
-                BROWSER_LAYOUT_READY_FILE:
-                  browserLayoutReadyFile,
-              }
-            : {}),
         },
         stdio: 'inherit',
       }
@@ -89,113 +58,49 @@ function runBrowser(browserName) {
       if (signal) {
         reject(new Error(`${browserName} stopped by ${signal}`));
       } else {
-        resolve(code);
+        resolve({ browserName, code });
       }
     });
   });
-}
-
-function arrangeBrowserWindows() {
-  return new Promise((resolve, reject) => {
-    const arrangeScript = path.resolve(
-      __dirname,
-      'arrange-browser-windows.ps1'
-    );
-    const child = spawn(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-ExecutionPolicy',
-        'Bypass',
-        '-File',
-        arrangeScript,
-        '-BrowserNames',
-        browsers.join(','),
-      ],
-      {
-        windowsHide: true,
-        stdio: 'inherit',
-      }
-    );
-
-    child.once('error', reject);
-    child.once('exit', (code, signal) => {
-      if (signal) {
-        reject(
-          new Error(`Window arrangement stopped by ${signal}`)
-        );
-      } else if (code !== 0) {
-        reject(
-          new Error(
-            `Window arrangement failed with exit code ${code}`
-          )
-        );
-      } else {
-        resolve();
-      }
-    });
-  });
-}
-
-async function prepareCombinedRecording() {
-  fs.mkdirSync(combinedRoot, { recursive: true });
-  fs.rmSync(browserLayoutReadyFile, { force: true });
-  fs.rmSync(combinedRecordingFile, { force: true });
-}
-
-async function arrangeAndReleaseBrowsers() {
-  try {
-    await arrangeBrowserWindows();
-  } catch (error) {
-    fs.writeFileSync(browserLayoutReadyFile, 'ready');
-    throw error;
-  }
-
-  fs.writeFileSync(browserLayoutReadyFile, 'ready');
 }
 
 async function main() {
-  let combinedRecording;
+  const summary = [];
 
   try {
-    if (combinedMode) {
-      await prepareCombinedRecording();
-      combinedRecording = startWholeScreenRecording(
-        combinedRecordingFile
-      );
-    }
-
-    const browserRuns = browsers.map(runBrowser);
-    const tasks = combinedMode
-      ? [arrangeAndReleaseBrowsers(), ...browserRuns]
-      : browserRuns;
-    const results = await Promise.allSettled(tasks);
-
-    if (combinedMode && results[0].status === 'rejected') {
-      console.error(results[0].reason);
-      process.exitCode = 1;
-    }
-
-    const browserResults = combinedMode
-      ? results.slice(1)
-      : results;
-    for (const result of browserResults) {
-      if (result.status === 'rejected') {
-        console.error(result.reason);
-        process.exitCode = 1;
-      } else if (result.value !== 0) {
-        process.exitCode = 1;
+    if (parallel) {
+      const results = await Promise.allSettled(browsers.map(runBrowser));
+      for (const result of results) {
+        if (result.status === 'rejected') {
+          console.error(result.reason);
+          process.exitCode = 1;
+        } else {
+          summary.push(result.value);
+          if (result.value.code !== 0) {
+            process.exitCode = 1;
+          }
+        }
+      }
+    } else {
+      for (const browserName of browsers) {
+        const result = await runBrowser(browserName);
+        summary.push(result);
+        if (result.code !== 0) {
+          process.exitCode = 1;
+        }
       }
     }
   } catch (error) {
     console.error(error);
     process.exitCode = 1;
-  } finally {
-    if (combinedRecording) {
-      await stopWholeScreenRecording(combinedRecording);
-    }
   }
+
+  console.log('\n=== Cross-Browser Execution Summary ===');
+  for (const item of summary) {
+    console.log(`- ${item.browserName}: exit code ${item.code}`);
+  }
+  console.log('Screenshots folder: screenshots/<browser>/');
+  console.log('Screen recordings folder: screen-recordings/<browser>/');
 }
 
 main();

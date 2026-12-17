@@ -404,7 +404,7 @@
           "text": "the user searches for book \"zzxxqqww12345\""
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "the no-results message should be displayed"
         }
       ],
@@ -441,7 +441,7 @@
           "text": "the user opens an unavailable book"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "the unavailable message should be displayed and Add to Cart should not be available"
         }
       ],

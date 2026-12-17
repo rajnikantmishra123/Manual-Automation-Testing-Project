@@ -2,6 +2,7 @@
 Feature: Amazon Flights Airport Autosuggest, Swap, Trip Toggles, Travellers and Same-City Validation
 
   Background:
+    Given Excel test data is read from "tests/BaseClass/testData.xls"
     Given the user is logged into Amazon and on the Amazon Flights search widget
 
   @functional_testcase @positive @static
@@ -42,17 +43,22 @@ Feature: Amazon Flights Airport Autosuggest, Swap, Trip Toggles, Travellers and 
     Then the Travellers summary should update dynamically
 
   @functional_testcase @positive @dynamic
+  Scenario: TC12 Verify January departure date can be selected
+    When the user selects departure date "2027-01-15"
+    Then the selected departure date should be "2027-01-15"
+
+  @functional_testcase @positive @dynamic
   Scenario: TC09 Verify Flight Offers banner loads dynamically
     Then promotional flight offer cards should render below the search widget
 
   @functional_testcase @negative @dynamic
   Scenario: TC11 Verify special characters in From box show no matching airports
     When the user enters airport code "@@@###" in the "From" box
-    Then no matching airports should appear
+    But no matching airports should appear
 
   @functional_testcase @negative @dynamic @data_driven
   Scenario: TC10 Verify validation error when selecting identical From and To airports
     When the user sets the same airport from test data for both From and To
     And the user clicks the Search Flights button
-    Then the system should block the same-city flight search
+    But the system should block the same-city flight search
     But the user should see the same-city validation error message

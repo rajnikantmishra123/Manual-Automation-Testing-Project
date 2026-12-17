@@ -271,7 +271,7 @@
           "text": "the user enters airport code \"@@@###\" in the \"From\" box"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "no matching airports should appear"
         }
       ],
@@ -315,7 +315,7 @@
           "text": "the user clicks the Search Flights button"
         },
         {
-          "keyword": "Then",
+          "keyword": "But",
           "text": "the system should block the same-city flight search"
         },
         {

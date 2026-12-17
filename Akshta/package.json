@@ -4,7 +4,8 @@
   "description": "Amazon Flights Playwright + Cucumber POM Automation Framework",
   "main": "cucumber.js",
   "scripts": {
-    "test": "cucumber-js --tags \"not @skip\"",
+    "test": "cucumber-js --profile default --tags \"not @skip\"",
+    "test:features": "cucumber-js --profile default --tags \"not @skip\"",
     "test:flights": "cucumber-js --tags \"@functional_testcase and not @skip\"",
     "test:positive": "cucumber-js --tags \"@functional_testcase and @positive and not @skip\"",
     "test:negative": "cucumber-js --tags \"@functional_testcase and @negative and not @skip\"",
@@ -18,8 +19,10 @@
     "test:webkit": "node scripts/run-cucumber-cross-browser.js --browser=webkit",
     "test:cross-browser": "node scripts/run-cucumber-cross-browser.js",
     "test:cross-browser:pay": "node scripts/run-cucumber-cross-browser.js --profile pay --tags \"not @skip\"",
+    "auth:refresh": "node scripts/refresh-amazon-pay-auth.js",
     "test-data:generate": "node scripts/generate-scenario-testdata.js",
-    "test:playwright": "playwright test"
+    "test:playwright": "playwright test",
+    "report": "node scripts/generate-custom-report.js"
   },
   "keywords": [
     "playwright",
@@ -33,6 +36,7 @@
     "@cucumber/cucumber": "^11.2.0",
     "@playwright/test": "^1.50.0",
     "concurrently": "^10.1.0",
+    "cucumber-js-extent": "^0.1.0",
     "playwright": "^1.50.0",
     "xlsx": "^0.18.5"
   }

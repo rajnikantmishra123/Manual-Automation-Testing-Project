@@ -1,8 +1,10 @@
 const { expect } = require('@playwright/test');
+const path = require('node:path');
 const AmazonHealthPage = require('../PageObject/AmazonHealthPage');
+const { waitForAuthenticatedAmazonUrl } = require('../../scripts/amazon-auth');
 
-const amazonPayAuthUrl =
-  'https://www.amazon.in/ap/signin?openid.pape.max_auth_age=999999&openid.return_to=https://www.amazon.in/amazonpay/home&openid.identity=http://www.amazon.com/ap/specs/auth/confirm_credentials&openid.assoc_handle=amzn_apay_dashboard_in&openid.mode=checkid_setup&language=en_IN&openid.claimed_id=http://www.amazon.com/ap/specs/auth/confirm_credentials&openid.ns=http://specs.openid.net/auth/2.0';
+const amazonPayHomeUrl = 'https://www.amazon.in/amazonpay/home';
+const authFile = path.resolve(__dirname, '../../reports/auth-state.json');
 
 class AmazonHealthActions {
   constructor(page) {
@@ -18,34 +20,48 @@ class AmazonHealthActions {
   }
 
   async navigateToHealthInsurance() {
-    await this.page.goto(amazonPayAuthUrl, {
+    await this.page.goto(amazonPayHomeUrl, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,
     });
-    await this.page.waitForURL(/amazonpay\/home/, { timeout: 30000 });
+    await waitForAuthenticatedAmazonUrl(
+      this.page,
+      /\/amazonpay\/home\/?$/,
+      'Amazon Pay Health Insurance'
+    );
+    await this.page.context().storageState({ path: authFile });
 
     await expect(this.healthPage.healthInsuranceLink).toBeVisible({
       timeout: 30000,
     });
-    await this.healthPage.healthInsuranceLink.click();
+    await this.healthPage.healthInsuranceLink.evaluate((link) => {
+      link.target = '_self';
+      link.click();
+    });
+
     await this.page.waitForURL(
       /\/ap\/signin|amazonpayinsurance\.in\/health-insurance/,
-      { timeout: 30000 }
+      { waitUntil: 'domcontentloaded', timeout: 60000 }
     );
 
     if (this.page.url().includes('/ap/signin')) {
-      const healthAuthUrl = this.page
-        .url()
-        .replace(
-          'openid.pape.max_auth_age=3600',
-          'openid.pape.max_auth_age=86400'
+      try {
+        // Amazon may require a fresh password or verification for insurance.
+        // Keep the sign-in page open so it can be completed in the visible
+        // browser instead of restarting the authentication redirect.
+        await this.page.waitForURL(/amazonpayinsurance\.in\/health-insurance/, {
+          waitUntil: 'domcontentloaded',
+          timeout: 180000,
+        });
+      } catch {
+        throw new Error(
+          'Amazon requires a fresh sign-in to open Health Insurance. Complete sign-in in the browser, then rerun the health scenarios.'
         );
-      await this.page.goto(healthAuthUrl, {
-        waitUntil: 'domcontentloaded',
-        timeout: 60000,
-      });
+      }
+      await this.page.context().storageState({ path: authFile });
     }
     await this.page.waitForURL(/amazonpayinsurance\.in\/health-insurance/, {
+      waitUntil: 'domcontentloaded',
       timeout: 30000,
     });
     await expect(this.healthPage.getHealthCover).toBeVisible({
@@ -65,6 +81,7 @@ class AmazonHealthActions {
   async selectMyself() {
     await this.healthPage.getHealthCover.click();
     await this.page.waitForURL(/health-insurance\/members/, {
+      waitUntil: 'domcontentloaded',
       timeout: 30000,
     });
     await expect(this.healthPage.selfCheckbox).toBeVisible({
@@ -85,6 +102,7 @@ class AmazonHealthActions {
     });
     await this.healthPage.addMembers.click();
     await this.page.waitForURL(/health-insurance\/members$/, {
+      waitUntil: 'domcontentloaded',
       timeout: 30000,
     });
     await expect(this.healthPage.ageInput).toBeVisible({

@@ -1,7 +1,4 @@
-const path = require('path');
-const XLSX = require('xlsx');
-
-const testDataFile = path.join(__dirname, 'testData.xls');
+const { readExcelRows } = require('../../utils');
 
 function parseValue(value) {
   if (typeof value === 'number' || typeof value === 'boolean') {
@@ -18,10 +15,12 @@ function parseValue(value) {
   return text;
 }
 
-function loadTestData() {
-  const workbook = XLSX.readFile(testDataFile);
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+function loadTestData(filePath) {
+  const rows = readExcelRows(filePath);
+  if (rows.length === 0) {
+    throw new Error(`Excel file contains no test data rows: "${filePath}"`);
+  }
+
   const testData = {};
 
   for (const row of rows) {
@@ -44,4 +43,4 @@ function loadTestData() {
   return testData;
 }
 
-module.exports = loadTestData();
+module.exports = loadTestData;

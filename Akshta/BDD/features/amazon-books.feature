@@ -69,10 +69,10 @@ Feature: Kindle eBooks and Bestsellers New Releases
   @Negative
   Scenario: TC_BOOK_012 Search for a non-existent book
     When the user searches for book "zzxxqqww12345"
-    Then the no-results message should be displayed
+    But the no-results message should be displayed
 
   @Negative
   Scenario: TC_BOOK_013 Try to add an out-of-stock book to cart
     When the user searches for book "currently unavailable book"
     And the user opens an unavailable book
-    Then the unavailable message should be displayed and Add to Cart should not be available
+    But the unavailable message should be displayed and Add to Cart should not be available

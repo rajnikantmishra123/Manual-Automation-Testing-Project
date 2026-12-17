@@ -2,10 +2,11 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const AmazonFlightsActions = require('./PageAction/AmazonFlightsActions');
-const testData = require('./BaseClass/testData');
+const loadTestData = require('./BaseClass/testData');
+const ExtentReporter = require('../utils/extentReporter');
 
 const authFile = path.resolve(__dirname, '../reports/auth-state.json');
-const artifactDir = path.resolve(__dirname, '../test-artifacts/TC01');
+const artifactDir = path.resolve(__dirname, '../screenshots/TC01');
 const startScreenshot = path.join(artifactDir, 'scenario-start.png');
 const afterSearchScreenshot = path.join(artifactDir, 'after-search-click.png');
 const flightResultsScreenshot = path.join(artifactDir, 'flight-results.png');
@@ -16,7 +17,15 @@ const screenRecording = path.join(artifactDir, 'screen-recording.webm');
 const videoTempDir = path.join(artifactDir, 'video-temp');
 
 test.describe('Amazon Flights POM Verification', () => {
-  test('Verify Amazon Flights dynamic controls and same-city negative validation', async ({ browser }) => {
+test('Verify Amazon Flights dynamic controls and same-city negative validation', async ({ browser }, testInfo) => {
+    const excelFile = process.env.EXCEL_DATA_FILE;
+    if (!excelFile) {
+      throw new Error(
+        'Set EXCEL_DATA_FILE to a relative or absolute Excel file path before running this test'
+      );
+    }
+
+    const testData = loadTestData(excelFile);
     fs.mkdirSync(artifactDir, { recursive: true });
 
     const contextOptions = fs.existsSync(authFile) ? { storageState: authFile } : {};
@@ -31,6 +40,7 @@ test.describe('Amazon Flights POM Verification', () => {
 
     try {
       const flights = new AmazonFlightsActions(page);
+      flights.setTestData(testData);
       await flights.openAmazonHomeAndEnsureLogin();
       await flights.navigateToFlights();
       await flights.verifySearchWidgetLoaded();
@@ -72,6 +82,9 @@ test.describe('Amazon Flights POM Verification', () => {
       await page.screenshot({ path: negativeValidationScreenshot, fullPage: false });
 
       await page.screenshot({ path: endScreenshot, fullPage: false });
+    } catch (error) {
+      await ExtentReporter.attachFailureScreenshot(page, testInfo);
+      throw error;
     } finally {
       await context.close();
       if (video) {

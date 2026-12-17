@@ -1,18 +1,28 @@
 const { expect } = require('@playwright/test');
 const AmazonFlightsPage = require('../PageObject/AmazonFlightsPage');
-const testData = require('../BaseClass/testData');
+
+const amazonBaseUrl = 'https://www.amazon.in/';
+const amazonFlightsUrl = `${amazonBaseUrl}flights`;
 
 class AmazonFlightsActions {
   constructor(page) {
     this.page = page;
     this.flightsPage = new AmazonFlightsPage(page);
+    this.testData = null;
+  }
+
+  setTestData(testData) {
+    if (!testData || typeof testData !== 'object') {
+      throw new TypeError('Flight test data must be an object');
+    }
+    this.testData = testData;
   }
 
   // ------------------------------------------------------------------
   // Login
   // ------------------------------------------------------------------
   async openAmazonHomeAndEnsureLogin() {
-    await this.flightsPage.openUrl(testData.baseUrl);
+    await this.flightsPage.openUrl(amazonBaseUrl);
     await this.flightsPage.accountNav.waitFor({ state: 'visible', timeout: 20000 });
 
     const accountText = await this.flightsPage.getText(this.flightsPage.accountNav);
@@ -115,9 +125,13 @@ class AmazonFlightsActions {
   // ------------------------------------------------------------------
   async navigateToFlights(forceReload = false) {
     if (forceReload || !this.page.url().includes('/flights')) {
-      await this.flightsPage.openUrl(testData.flightsUrl);
+      await this.flightsPage.openUrl(amazonFlightsUrl);
     }
     await this.flightsPage.searchButton.waitFor({ state: 'visible', timeout: 20000 });
+    await this.flightsPage.departureDateBox.waitFor({
+      state: 'visible',
+      timeout: 20000,
+    });
   }
 
   async verifySearchWidgetLoaded() {
@@ -223,48 +237,129 @@ class AmazonFlightsActions {
     }
   }
 
-  async selectDepartureDate(daysFromNow = 7) {
-    console.log(`[date] selecting departure date ~${daysFromNow} days ahead...`);
-    await this.flightsPage.click(this.flightsPage.departureDateBox);
-    await this.flightsPage.waitForSeconds(0.8);
+  async selectDepartureDate(dateOrDaysFromNow = 7) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let targetDate;
 
-    // Amazon Flights date picker renders day cells inside the
-    // #fl_lp_travel_date container. We look for enabled day cells there first.
-    let cells = this.page.locator(
-      '#fl_lp_travel_date button:not([disabled]), #fl_lp_travel_date [role="button"]:not([aria-disabled="true"])'
+    if (typeof dateOrDaysFromNow === 'string') {
+      const match = dateOrDaysFromNow.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) {
+        throw new TypeError('Departure date must use YYYY-MM-DD format');
+      }
+
+      const [, year, month, day] = match;
+      targetDate = new Date(Number(year), Number(month) - 1, Number(day));
+      if (
+        targetDate.getFullYear() !== Number(year) ||
+        targetDate.getMonth() !== Number(month) - 1 ||
+        targetDate.getDate() !== Number(day)
+      ) {
+        throw new RangeError(`Invalid departure date: ${dateOrDaysFromNow}`);
+      }
+    } else {
+      if (!Number.isInteger(dateOrDaysFromNow) || dateOrDaysFromNow < 0) {
+        throw new RangeError('daysFromNow must be a non-negative integer');
+      }
+      targetDate = new Date(today);
+      targetDate.setDate(today.getDate() + dateOrDaysFromNow);
+    }
+
+    if (targetDate < today) {
+      throw new RangeError(
+        `Departure date must not be in the past: ${dateOrDaysFromNow}`
+      );
+    }
+
+    console.log(
+      typeof dateOrDaysFromNow === 'string'
+        ? `[date] selecting departure date ${dateOrDaysFromNow}...`
+        : `[date] selecting departure date ~${dateOrDaysFromNow} days ahead...`
     );
-    let count = await cells.count().catch(() => 0);
-
-    if (count === 0) {
-      // Fallback: any visible clickable day number in a calendar widget
-      cells = this.page
-        .locator('[class*="calendar" i] button:not([disabled]), [class*="calendar" i] [role="button"]:not([aria-disabled="true"])')
-        .filter({ hasText: /^\d{1,2}$/ });
-      count = await cells.count().catch(() => 0);
+    const monthCalendar = this.page.locator(
+      `#fl_lp_travel_date [id$="_${targetDate.getMonth()}-${targetDate.getFullYear()}"]`
+    );
+    if (!(await monthCalendar.isVisible())) {
+      await this.flightsPage.click(this.flightsPage.departureDateBox);
+      await this.flightsPage.waitForSeconds(0.8);
     }
-
-    console.log(`[date] found ${count} selectable day cells.`);
-    if (count === 0) {
-      console.log('[date] WARNING: could not find any selectable day cells.');
-      return;
+    if (!(await monthCalendar.isVisible())) {
+      await this.flightsPage.click(this.flightsPage.departureDateBox);
+      await this.flightsPage.waitForSeconds(0.8);
     }
+    await monthCalendar.waitFor({ state: 'visible', timeout: 15000 });
 
-    // Pick a day cell that has a numeric label and is enabled.
-    const index = Math.min(Math.max(daysFromNow - 1, 0), count - 1);
-    const cell = cells.nth(index);
-    console.log('[date] clicking day cell index', index);
+    const day = targetDate.getDate();
+    const dayLabel = monthCalendar.getByText(String(day), { exact: true });
+    const dayLabelCount = await dayLabel.count();
+    if (dayLabelCount !== 1) {
+      throw new Error(
+        `Expected one calendar day label for ${dateOrDaysFromNow}, found ${dayLabelCount}`
+      );
+    }
+    const cell = dayLabel.locator('xpath=ancestor::li[1]');
+    await cell.waitFor({ state: 'visible', timeout: 10000 });
+
+    console.log(
+      `[date] clicking ${targetDate.getFullYear()}-${String(
+        targetDate.getMonth() + 1
+      ).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+    );
     await cell.click();
     await this.flightsPage.waitForSeconds(0.8);
 
-    const txt = await this.flightsPage
-      .getText(this.flightsPage.departureDateBox)
-      .catch(() => '');
+    const txt = await this.flightsPage.getText(
+      this.flightsPage.departureDateBox
+    );
     console.log(
       '[date] Departure box now shows:',
       JSON.stringify(this._getFirstTextLine(txt))
     );
     if (!/\d/.test(txt)) {
-      console.log('[date] WARNING: departure date still empty after click.');
+      throw new Error('Departure date was not selected');
+    }
+
+    if (targetDate) {
+      const month = targetDate.toLocaleString('en-US', { month: 'short' });
+      const dayText = String(targetDate.getDate());
+      const selectedText = this._getFirstTextLine(txt);
+      if (
+        !selectedText.toLowerCase().includes(month.toLowerCase()) ||
+        !new RegExp(`\\b${dayText}\\b`).test(selectedText) ||
+        (/\b\d{4}\b/.test(selectedText) &&
+          !selectedText.includes(String(targetDate.getFullYear())))
+      ) {
+        throw new Error(
+          `Expected departure date ${dateOrDaysFromNow}, but the field shows "${selectedText}"`
+        );
+      }
+    }
+  }
+
+  async verifyDepartureDate(date) {
+    const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) {
+      throw new TypeError('Departure date must use YYYY-MM-DD format');
+    }
+
+    const [, year, month, day] = match;
+    const selectedDate = new Date(Number(year), Number(month) - 1, Number(day));
+    if (
+      selectedDate.getFullYear() !== Number(year) ||
+      selectedDate.getMonth() !== Number(month) - 1 ||
+      selectedDate.getDate() !== Number(day)
+    ) {
+      throw new RangeError(`Invalid departure date: ${date}`);
+    }
+
+    const selectedText = this._getFirstTextLine(
+      await this.flightsPage.getText(this.flightsPage.departureDateBox)
+    );
+    const monthName = selectedDate.toLocaleString('en-US', { month: 'short' });
+    expect(selectedText.toLowerCase()).toContain(monthName.toLowerCase());
+    expect(selectedText).toMatch(new RegExp(`\\b${selectedDate.getDate()}\\b`));
+    if (/\b\d{4}\b/.test(selectedText)) {
+      expect(selectedText).toContain(String(selectedDate.getFullYear()));
     }
   }
 

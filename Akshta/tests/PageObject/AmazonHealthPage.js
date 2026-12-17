@@ -5,8 +5,7 @@ class AmazonHealthPage extends BasePage {
     super(page);
 
     this.healthInsuranceLink = page
-      .locator('a')
-      .filter({ hasText: /Health Insurance/i })
+      .locator('a[href*="health-insurance"]')
       .first();
     this.getHealthCover = page
       .getByText('Get Health Cover', { exact: true })

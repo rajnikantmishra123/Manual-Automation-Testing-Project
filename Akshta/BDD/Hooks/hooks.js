@@ -6,8 +6,8 @@ const {
   Status,
 } = require('@cucumber/cucumber');
 const { chromium, firefox, webkit } = require('playwright');
-const { spawn } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const AmazonFlightsActions = require('../../tests/PageAction/AmazonFlightsActions');
 const AmazonPayActions = require('../../tests/PageAction/AmazonPayActions');
@@ -15,16 +15,23 @@ const AmazonProductActions = require('../../tests/PageAction/AmazonProductAction
 const AmazonHealthActions = require('../../tests/PageAction/AmazonHealthActions');
 const AmazonBooksActions = require('../../tests/PageAction/AmazonBooksActions');
 const {
-  findFfmpegExecutable,
-  startWholeScreenRecording,
-  stopWholeScreenRecording,
-} = require('../../scripts/desktop-recording');
+  isAuthenticatedAmazonUrl,
+  waitForAuthenticatedAmazonUrl,
+} = require('../../scripts/amazon-auth');
 const {
   getBrowserExecutable,
 } = require('../../scripts/browser-support');
 
 const authFile = path.resolve(__dirname, '../../reports/auth-state.json');
-const artifactRoot = path.resolve(__dirname, '../../test-artifacts');
+const screenshotRoot = path.resolve(__dirname, '../../screenshots');
+const recordingRoot = path.resolve(__dirname, '../../screen-recordings');
+const videoTempRoot = path.join(os.tmpdir(), 'amazon-scenarios-video');
+
+const AUTH_REQUIRED_FEATURES = [
+  'amazon-flights.feature',
+  'amazon-pay.feature',
+  'amazon-health.feature',
+];
 
 const browserTypes = {
   chromium,
@@ -35,58 +42,7 @@ const browserTypes = {
 };
 let browser;
 let browserName;
-let suiteStartTime;
-let suiteRecording;
-let suiteRecordingFile;
-let scenarioSegments = [];
-
-function trimScenarioRecording(segment) {
-  const ffmpegExecutable = findFfmpegExecutable();
-  if (!ffmpegExecutable) {
-    throw new Error('FFmpeg executable was not found');
-  }
-
-  const startSeconds = segment.startOffset / 1000;
-  const durationSeconds = Math.max(
-    (segment.endOffset - segment.startOffset) / 1000,
-    0.1
-  );
-
-  return new Promise((resolve, reject) => {
-    const child = spawn(
-      ffmpegExecutable,
-      [
-        '-y',
-        '-ss',
-        String(startSeconds),
-        '-i',
-        suiteRecordingFile,
-        '-t',
-        String(durationSeconds),
-        '-c',
-        'copy',
-        segment.outputFile,
-      ],
-      {
-        windowsHide: true,
-        stdio: ['ignore', 'ignore', 'ignore'],
-      }
-    );
-
-    child.once('error', reject);
-    child.once('exit', (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
-        reject(
-          new Error(
-            `Failed to trim recording for ${segment.scenarioName}`
-          )
-        );
-      }
-    });
-  });
-}
+let authValidated = false;
 
 function sanitizeArtifactName(value) {
   return String(value)
@@ -95,7 +51,7 @@ function sanitizeArtifactName(value) {
     .slice(0, 100);
 }
 
-function createScenarioFolder(scenario) {
+function getScenarioPaths(scenario) {
   const featureFile = path.basename(scenario.pickle.uri);
   const featureName = path.basename(featureFile, path.extname(featureFile));
   const scenarioName = sanitizeArtifactName(scenario.pickle.name);
@@ -103,44 +59,127 @@ function createScenarioFolder(scenario) {
     scenario.pickle.id || 'scenario'
   );
   const folderName = `${scenarioName}-${scenarioId.slice(-12)}`;
-  const artifactDir = path.join(
-    artifactRoot,
+
+  const screenshotDir = path.join(
+    screenshotRoot,
     browserName,
     featureName,
     folderName
   );
-  fs.mkdirSync(artifactDir, { recursive: true });
-  return artifactDir;
+  const recordingDir = path.join(
+    recordingRoot,
+    browserName,
+    featureName
+  );
+  const videoTempDir = path.join(
+    videoTempRoot,
+    browserName,
+    `${process.pid}-${folderName}`
+  );
+
+  fs.mkdirSync(screenshotDir, { recursive: true });
+  fs.mkdirSync(recordingDir, { recursive: true });
+  fs.mkdirSync(videoTempDir, { recursive: true });
+
+  return {
+    screenshotDir,
+    recordingFile: path.join(recordingDir, `${folderName}.webm`),
+    videoTempDir,
+  };
 }
 
-function createContextOptions() {
+function createContextOptions(useAuthState = true) {
   const options = {
     viewport: { width: 1366, height: 900 },
   };
 
-  if (fs.existsSync(authFile)) {
+  if (useAuthState && fs.existsSync(authFile)) {
     options.storageState = authFile;
   }
   return options;
 }
 
-async function waitForWindowLayout() {
-  if (
-    process.env.COMBINED_RECORDING !== 'true' ||
-    !process.env.BROWSER_LAYOUT_READY_FILE
-  ) {
-    return;
+async function isAuthStateValid() {
+  const context = await browser.newContext(createContextOptions(true));
+  const page = await context.newPage();
+
+  try {
+    await page.goto(
+      'https://www.amazon.in/apay/landing/mobile-prepaid',
+      {
+        waitUntil: 'domcontentloaded',
+        timeout: 60000,
+      }
+    );
+    await page.waitForTimeout(1000);
+    return isAuthenticatedAmazonUrl(
+      page.url(),
+      /\/apay\/landing\/mobile-prepaid\/?$/
+    );
+  } finally {
+    await context.close();
+  }
+}
+
+async function createAuthState() {
+  if (process.env.HEADLESS === 'true') {
+    throw new Error(
+      'Amazon session in reports/auth-state.json is missing or expired. ' +
+        'Run "npm run auth:refresh" once in a visible browser window to refresh the session.'
+    );
   }
 
-  const deadline = Date.now() + 60000;
-  while (!fs.existsSync(process.env.BROWSER_LAYOUT_READY_FILE)) {
-    if (Date.now() >= deadline) {
-      throw new Error(
-        'Timed out waiting for combined browser window layout'
-      );
-    }
-    await new Promise((resolve) => setTimeout(resolve, 250));
+  const bootstrapContext = await browser.newContext(
+    createContextOptions(true)
+  );
+  const bootstrapPage = await bootstrapContext.newPage();
+
+  try {
+    const flightsActions = new AmazonFlightsActions(bootstrapPage);
+    await flightsActions.openAmazonHomeAndEnsureLogin();
+
+    await bootstrapPage.goto(
+      'https://www.amazon.in/apay/landing/mobile-prepaid',
+      {
+        waitUntil: 'domcontentloaded',
+        timeout: 60000,
+      }
+    );
+
+    await waitForAuthenticatedAmazonUrl(
+      bootstrapPage,
+      /\/apay\/landing\/mobile-prepaid\/?$/,
+      'Amazon Pay Mobile Recharge'
+    );
+
+    fs.mkdirSync(path.dirname(authFile), { recursive: true });
+    await bootstrapContext.storageState({ path: authFile });
+  } finally {
+    await bootstrapContext.close();
   }
+}
+
+async function ensureAuthForFeature(scenario) {
+  const requiresAuth = AUTH_REQUIRED_FEATURES.some((feature) =>
+    scenario.pickle.uri.endsWith(feature)
+  );
+  if (!requiresAuth) {
+    return false;
+  }
+
+  if (!authValidated) {
+    authValidated = true;
+    if (
+      !fs.existsSync(authFile) ||
+      (
+        process.env.SKIP_AUTH_VALIDATION !== 'true' &&
+        !(await isAuthStateValid())
+      )
+    ) {
+      await createAuthState();
+    }
+  }
+  return true;
 }
 
 BeforeAll({ timeout: 600000 }, async function () {
@@ -149,7 +188,7 @@ BeforeAll({ timeout: 600000 }, async function () {
     throw new Error(`Unsupported browser: ${browserName}`);
   }
 
-  const isHeadless = process.env.HEADLESS !== 'false';
+  const isHeadless = process.env.HEADLESS === 'true';
   const launchOptions = {
     headless: isHeadless,
   };
@@ -160,10 +199,7 @@ BeforeAll({ timeout: 600000 }, async function () {
     browserName === 'edge'
   ) {
     const executablePath = getBrowserExecutable(browserName);
-    launchOptions.args = ['--disable-gpu'];
-    if (process.env.COMBINED_RECORDING !== 'true') {
-      launchOptions.args.unshift('--start-maximized');
-    }
+    launchOptions.args = ['--disable-gpu', '--start-maximized'];
     if (executablePath) {
       launchOptions.executablePath = executablePath;
     }
@@ -175,91 +211,38 @@ BeforeAll({ timeout: 600000 }, async function () {
   }
 
   browser = await browserTypes[browserName].launch(launchOptions);
-  await waitForWindowLayout();
-
-  if (fs.existsSync(authFile)) {
-    if (process.env.SKIP_SCREEN_RECORDING === 'true') {
-      suiteStartTime = Date.now();
-      return;
-    }
-
-    suiteStartTime = Date.now();
-    suiteRecordingFile = path.join(
-      artifactRoot,
-      browserName,
-      'full-screen-recording.webm'
-    );
-    fs.mkdirSync(path.dirname(suiteRecordingFile), {
-      recursive: true,
-    });
-    suiteRecording = startWholeScreenRecording(
-      suiteRecordingFile
-    );
-    return;
-  }
-
-  const bootstrapContext = await browser.newContext(
-    createContextOptions()
-  );
-  const bootstrapPage = await bootstrapContext.newPage();
-  const flightsActions = new AmazonFlightsActions(bootstrapPage);
-  await flightsActions.openAmazonHomeAndEnsureLogin();
-
-  fs.mkdirSync(path.dirname(authFile), { recursive: true });
-  await bootstrapContext.storageState({ path: authFile });
-  await bootstrapContext.close();
-
-  if (process.env.SKIP_SCREEN_RECORDING === 'true') {
-    suiteStartTime = Date.now();
-    return;
-  }
-
-  suiteStartTime = Date.now();
-  suiteRecordingFile = path.join(
-    artifactRoot,
-    browserName,
-    'full-screen-recording.webm'
-  );
-  fs.mkdirSync(path.dirname(suiteRecordingFile), {
-    recursive: true,
-  });
-  suiteRecording = startWholeScreenRecording(
-    suiteRecordingFile
-  );
 });
 
-Before(async function (scenario) {
-  const artifactDir = createScenarioFolder(scenario);
+Before({ timeout: 300000 }, async function (scenario) {
+  await ensureAuthForFeature(scenario);
+  const { screenshotDir, recordingFile, videoTempDir } =
+    getScenarioPaths(scenario);
+  const contextOptions = createContextOptions(true);
+  contextOptions.recordVideo = {
+    dir: videoTempDir,
+    size: { width: 1366, height: 900 },
+  };
+
   this.browser = browser;
-  this.context = await browser.newContext(
-    createContextOptions()
-  );
+  this.context = await browser.newContext(contextOptions);
   this.page = await this.context.newPage();
-  this.artifactDir = artifactDir;
+  this.scenarioVideo = this.page.video();
+  this.videoTempDir = videoTempDir;
+  this.artifactDir = screenshotDir;
   this.browserName = browserName;
   this.scenarioStartScreenshot = path.join(
-    artifactDir,
+    screenshotDir,
     'scenario-start.png'
   );
   this.scenarioEndScreenshot = path.join(
-    artifactDir,
+    screenshotDir,
     'scenario-end.png'
   );
   this.scenarioFailureScreenshot = path.join(
-    artifactDir,
+    screenshotDir,
     'scenario-failure.png'
   );
-  this.scenarioRecording = path.join(
-    artifactDir,
-    'screen-recording.webm'
-  );
-  this.scenarioSegment = {
-    scenarioName: scenario.pickle.name,
-    startOffset: Date.now() - suiteStartTime,
-    endOffset: null,
-    outputFile: this.scenarioRecording,
-  };
-  scenarioSegments.push(this.scenarioSegment);
+  this.scenarioRecording = recordingFile;
 
   this.flightsActions = new AmazonFlightsActions(this.page);
   this.amazonPayActions = new AmazonPayActions(this.page);
@@ -297,64 +280,102 @@ Before(async function (scenario) {
   ) {
     await this.page.goto('https://www.amazon.in/', {
       waitUntil: 'domcontentloaded',
+      timeout: 60000,
     });
   } else {
     await this.page.goto('https://www.amazon.in/flights', {
       waitUntil: 'domcontentloaded',
+      timeout: 60000,
     });
     await this.flightsActions.navigateToFlights(false);
   }
 
+  await this.page
+    .locator('#twotabsearchtextbox, #fl_lp_search button, h1, form')
+    .first()
+    .waitFor({ state: 'visible', timeout: 15000 })
+    .catch(() => {});
+  await this.page.waitForTimeout(400);
+
   await this.page.screenshot({
     path: this.scenarioStartScreenshot,
     fullPage: true,
+    timeout: 60000,
   });
 });
 
 After(async function (scenario) {
-  if (this.amazonProductActions) {
-    await this.amazonProductActions.closeInvalidProductPage();
-  }
+  const activePage =
+    this.page && !this.page.isClosed()
+      ? this.page
+      : this.amazonProductActions?.homePage &&
+          !this.amazonProductActions.homePage.isClosed()
+        ? this.amazonProductActions.homePage
+        : null;
 
-  if (this.page && !this.page.isClosed()) {
-    await this.page.screenshot({
-      path: this.scenarioEndScreenshot,
-      fullPage: true,
-    });
+  const activeVideo = activePage?.video?.() || this.scenarioVideo;
+
+  if (activePage) {
+    await activePage
+      .screenshot({
+        path: this.scenarioEndScreenshot,
+        fullPage: true,
+        timeout: 60000,
+      })
+      .catch(() => {});
 
     if (scenario.result?.status === Status.FAILED) {
-      await this.page.screenshot({
-        path: this.scenarioFailureScreenshot,
-        fullPage: true,
-      });
-      const failureScreenshot = fs.readFileSync(
-        this.scenarioFailureScreenshot
-      );
-      this.attach(failureScreenshot, 'image/png');
+      await activePage
+        .screenshot({
+          path: this.scenarioFailureScreenshot,
+          fullPage: true,
+          timeout: 60000,
+        })
+        .catch(() => {});
+      if (fs.existsSync(this.scenarioFailureScreenshot)) {
+        const failureScreenshot = fs.readFileSync(
+          this.scenarioFailureScreenshot
+        );
+        this.attach(failureScreenshot, 'image/png');
+      }
     }
   }
 
-  this.scenarioSegment.endOffset =
-    Date.now() - suiteStartTime;
+  try {
+    if (this.amazonProductActions) {
+      await this.amazonProductActions.closeInvalidProductPage().catch(() => {});
+    }
 
-  if (this.page && !this.page.isClosed()) {
-    await this.page.close();
-  }
+    if (this.page && !this.page.isClosed()) {
+      await this.page.close().catch(() => {});
+    }
 
-  if (this.context) {
-    await this.context.close();
+    if (this.context) {
+      await this.context.close().catch(() => {});
+    }
+  } finally {
+    if (activeVideo) {
+      try {
+        await activeVideo.saveAs(this.scenarioRecording);
+      } catch {
+        // Fallback to primary page video if popup video was unavailable
+        if (this.scenarioVideo && this.scenarioVideo !== activeVideo) {
+          await this.scenarioVideo.saveAs(this.scenarioRecording).catch(() => {});
+        }
+      }
+      await activeVideo.delete().catch(() => {});
+      if (this.scenarioVideo && this.scenarioVideo !== activeVideo) {
+        await this.scenarioVideo.delete().catch(() => {});
+      }
+    }
+
+    if (this.videoTempDir) {
+      fs.rmSync(this.videoTempDir, { recursive: true, force: true });
+    }
   }
 });
 
 AfterAll(async function () {
-  if (process.env.SKIP_SCREEN_RECORDING !== 'true') {
-    await stopWholeScreenRecording(suiteRecording);
-
-    for (const segment of scenarioSegments) {
-      await trimScenarioRecording(segment);
-    }
-  }
-
   if (browser) {
     await browser.close();
   }
