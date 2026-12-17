@@ -5,8 +5,8 @@ class BasePage {
     this.page = page;
   }
 
-  async openUrl(url) {
-    await this.page.goto(url, { waitUntil: 'domcontentloaded' });
+  async openUrl(url, options = {}) {
+    await this.page.goto(url, { waitUntil: 'domcontentloaded', ...options });
   }
 
   async waitForUrl(pattern, timeout = 45000) {
@@ -14,20 +14,20 @@ class BasePage {
   }
 
   async clickElement(locator, timeout = 15000) {
-    await locator.waitFor({ state: 'visible', timeout });
-    await locator.click();
+    await locator.first().waitFor({ state: 'visible', timeout });
+    await locator.first().click();
   }
 
   async fillInput(locator, value, timeout = 15000) {
-    await locator.waitFor({ state: 'visible', timeout });
-    await locator.fill(value);
+    await locator.first().waitFor({ state: 'visible', timeout });
+    await locator.first().fill(value);
   }
 
   async typeSequentially(locator, value, delay = 40, timeout = 10000) {
-    await locator.waitFor({ state: 'visible', timeout });
-    await locator.click();
-    await locator.fill('');
-    await locator.pressSequentially(value, { delay });
+    await locator.first().waitFor({ state: 'visible', timeout });
+    await locator.first().click();
+    await locator.first().fill('');
+    await locator.first().pressSequentially(value, { delay });
   }
 
   async expectVisibleText(locator, expectedText, timeout = 15000) {
@@ -36,9 +36,13 @@ class BasePage {
   }
 
   async expectUrlMatch(pattern, timeout = 30000) {
-    await this.page.waitForURL(pattern, { waitUntil: 'domcontentloaded', timeout });
+    await this.waitForUrl(pattern, timeout);
     await expect(this.page).toHaveURL(pattern);
+  }
+
+  async waitShort(milliseconds = 1200) {
+    await this.page.waitForTimeout(milliseconds);
   }
 }
 
-module.exports = { BasePage };
+module.exports = BasePage;

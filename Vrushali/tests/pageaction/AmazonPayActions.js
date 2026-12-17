@@ -1,5 +1,6 @@
-const { BasePage } = require('../baselibrary/BasePage');
+const { expect } = require('@playwright/test');
 const { AmazonPayLocators } = require('../pageobject/AmazonPayLocators');
+const BasePage = require('../baseclass/BasePage');
 
 class AmazonPayActions extends BasePage {
   constructor(page) {
@@ -38,15 +39,11 @@ class AmazonPayActions extends BasePage {
     }
   }
 
-  async openAmazonHome() {
-    await this.openUrl(AmazonPayLocators.homeUrl);
-  }
-
   async goToAmazonPay() {
-    const navLink = this.page
-      .locator(AmazonPayLocators.amazonPayNavLink, { hasText: /Amazon Pay/i })
-      .first();
-    await this.clickAmazonLink(navLink);
+    await this.openUrl(AmazonPayLocators.amazonPayHomeUrl);
+    if (await this.page.getByText(/traffic is piling up on that page/i).isVisible()) {
+      throw new Error('Amazon is temporarily unavailable. Wait a few minutes, then rerun the tests.');
+    }
     await this.waitForAmazonUrl(/\/amazonpay\/home|\/gp\/sva\/dashboard|\/ap\/signin|\/ap\/(?:cvf|captcha)/i);
     await this.assertAuthenticated();
     await this.page.waitForLoadState('load', { timeout: 10000 }).catch(() => {});
@@ -118,15 +115,35 @@ class AmazonPayActions extends BasePage {
     await this.assertAuthenticated();
   }
 
-  async pickLocation(triggerSelector, cityText, fallbackQuery) {
-    const input = this.page.locator(AmazonPayLocators.travelInput).first();
+  async pickLocation(routeSelector, triggerSelector, cityText, fallbackQuery, fieldIndex) {
+    const route = this.page.locator(routeSelector);
+    const routeInputs = route.getByRole('textbox').filter({ visible: true });
+    const pageInputs = this.page.getByRole('textbox').filter({ visible: true });
+    let inputLocator = routeInputs;
+    let inputCount = await inputLocator.count();
 
-    // Flights & Bus auto-open the destination input immediately after selecting source
-    if (!(await input.isVisible())) {
-      const trigger = this.page.locator(triggerSelector);
-      await this.clickElement(trigger);
+    if (inputCount === 0) {
+      inputLocator = pageInputs;
+      inputCount = await inputLocator.count();
     }
 
+    if (inputCount === 0) {
+      const trigger = this.page.locator(triggerSelector).filter({ visible: true }).first();
+      await this.clickElement(trigger);
+      inputCount = await routeInputs.count();
+      inputLocator = routeInputs;
+      if (inputCount === 0) {
+        inputLocator = pageInputs;
+        inputCount = await inputLocator.count();
+      }
+      if (inputCount === 0) {
+        await pageInputs.first().waitFor({ state: 'visible', timeout: 10000 });
+        inputCount = await pageInputs.count();
+        inputLocator = pageInputs;
+      }
+    }
+
+    const input = inputLocator.nth(Math.min(fieldIndex, inputCount - 1));
     await this.typeSequentially(input, cityText);
 
     const suggestionList = this.page.locator(AmazonPayLocators.travelSuggestionItem);
@@ -145,8 +162,20 @@ class AmazonPayActions extends BasePage {
 
   async enterTravelRoute(mode, fromCity, toCity) {
     const config = this.getTravelConfig(mode);
-    await this.pickLocation(config.fromTrigger, fromCity, config.fromQueryFallback);
-    await this.pickLocation(config.toTrigger, toCity, config.toQueryFallback);
+    await this.pickLocation(
+      config.routeSelector,
+      config.fromTrigger,
+      fromCity,
+      config.fromQueryFallback,
+      0
+    );
+    await this.pickLocation(
+      config.routeSelector,
+      config.toTrigger,
+      toCity,
+      config.toQueryFallback,
+      1
+    );
   }
 
   async searchTravel(mode) {

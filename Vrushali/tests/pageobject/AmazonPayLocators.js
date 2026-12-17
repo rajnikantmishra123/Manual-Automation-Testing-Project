@@ -1,6 +1,5 @@
 const AmazonPayLocators = {
-  homeUrl: 'https://www.amazon.in/',
-  amazonPayNavLink: '#nav-xshop a',
+  amazonPayHomeUrl: 'https://www.amazon.in/amazonpay/home?ref_=nav_cs_apay',
   amazonPayUrlPattern: /\/amazonpay\/home|\/gp\/sva\/dashboard/,
   signInUrlPattern: /\/ap\/signin/,
   captchaHeading: 'h1:has-text("confirm you are human")',
@@ -26,6 +25,7 @@ const AmazonPayLocators = {
 
   travelModes: {
     Flights: {
+      routeSelector: '#fl_lp_route',
       linkSelector: 'a[href*="/flights"][href*="apay_deskhome_Flights"]',
       urlPattern: /\/flights/,
       fromTrigger: '#fl_lp_route span.sizeMedium >> nth=0',
@@ -36,6 +36,7 @@ const AmazonPayLocators = {
       toQueryFallback: 'New Delhi',
     },
     Bus: {
+      routeSelector: '#bs_lp_route',
       linkSelector: 'a[href*="/bus-tickets"][href*="apay_deskhome_Buses"]',
       urlPattern: /\/bus-tickets/,
       fromTrigger: '#bs_lp_route div.sizeMedium, #bs_lp_route span.sizeMedium >> nth=0',
@@ -46,6 +47,7 @@ const AmazonPayLocators = {
       toQueryFallback: 'Delhi',
     },
     Train: {
+      routeSelector: '#tr-lp-route',
       linkSelector: 'a[href*="/train-tickets"][href*="apay_deskhome_Trains"]',
       urlPattern: /\/train-tickets/,
       fromTrigger: '#tr-lp-route span.sizeLarge >> nth=0',

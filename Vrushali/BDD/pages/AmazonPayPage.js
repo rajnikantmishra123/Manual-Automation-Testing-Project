@@ -2,6 +2,7 @@ const { expect } = require('@playwright/test');
 
 const TRAVEL_CONFIG = {
   Flights: {
+    routeSelector: '#fl_lp_route',
     linkSelector: 'a[href*="/flights"][href*="apay_deskhome_Flights"]',
     urlPattern: /\/flights/,
     fromTrigger: '#fl_lp_route span.sizeMedium >> nth=0',
@@ -12,6 +13,7 @@ const TRAVEL_CONFIG = {
     toQueryFallback: 'New Delhi',
   },
   Bus: {
+    routeSelector: '#bs_lp_route',
     linkSelector: 'a[href*="/bus-tickets"][href*="apay_deskhome_Buses"]',
     urlPattern: /\/bus-tickets/,
     fromTrigger: '#bs_lp_route div.sizeMedium, #bs_lp_route span.sizeMedium >> nth=0',
@@ -22,6 +24,7 @@ const TRAVEL_CONFIG = {
     toQueryFallback: 'Delhi',
   },
   Train: {
+    routeSelector: '#tr-lp-route',
     linkSelector: 'a[href*="/train-tickets"][href*="apay_deskhome_Trains"]',
     urlPattern: /\/train-tickets/,
     fromTrigger: '#tr-lp-route span.sizeLarge >> nth=0',
@@ -104,15 +107,18 @@ class AmazonPayPage {
     await this.waitForAmazonLocator(link);
     await link.click();
     await this.waitForAmazonUrl(/\/apay\/landing\/add-money|\/ap\/(?:signin|cvf|captcha)/i);
+    this.assertAmazonSessionAvailable();
   }
 
   async enterAddMoneyAmount(amount) {
+    this.assertAmazonSessionAvailable();
     const input = this.page.locator('input[name="addMoneyAmountValue"]:visible').first();
     await input.waitFor({ state: 'visible' });
     await input.fill(amount);
   }
 
   async expectAddMoneyError(expectedText) {
+    this.assertAmazonSessionAvailable();
     const errorEl = this.page.locator('p.errorMessage:visible').first();
     await expect(errorEl).toBeVisible({ timeout: 10000 });
     await expect(errorEl).toContainText(new RegExp(expectedText, 'i'));
@@ -124,22 +130,35 @@ class AmazonPayPage {
     await this.waitForAmazonLocator(link);
     await link.click();
     await this.waitForAmazonUrl(/\/apay-products\/gc\/claimCode|\/gp\/aw\/ya\/gcb|\/ap\/(?:signin|cvf|captcha)/i);
+    this.assertAmazonSessionAvailable();
   }
 
   async enterGiftCardCode(code) {
+    this.assertAmazonSessionAvailable();
     const input = this.page.locator('input[name="claimCode"]:visible').first();
     await input.waitFor({ state: 'visible' });
     await input.fill(code);
   }
 
   async clickAddGiftCardToWallet() {
+    this.assertAmazonSessionAvailable();
     const button = this.page.locator('button.tux-button:visible').first();
     await button.waitFor({ state: 'visible' });
     await button.click();
   }
 
   async expectGiftCardError(expectedText) {
+    this.assertAmazonSessionAvailable();
     const errorEl = this.page.locator('p.errorMessage:visible').first();
+    const captcha = this.page.getByRole('heading', {
+      name: /confirm you are human/i,
+    });
+    await errorEl.or(captcha).waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+    if (await captcha.isVisible().catch(() => false)) {
+      throw new Error(
+        'Amazon presented a human-verification CAPTCHA on the Gift Card page; complete it manually and rerun the test.'
+      );
+    }
     await expect(errorEl).toBeVisible({ timeout: 15000 });
     await expect(errorEl).toContainText(new RegExp(expectedText, 'i'));
   }
@@ -159,21 +178,40 @@ class AmazonPayPage {
     await this.waitForAmazonLocator(link);
     await link.click();
     await this.waitForAmazonUrl(new RegExp(`${config.urlPattern.source}|\\/ap\\/(?:signin|cvf|captcha)`, 'i'));
+    this.assertAmazonSessionAvailable();
   }
 
-  async pickLocation(triggerSelector, cityText, fallbackQuery) {
-    const input = this.page
-      .locator('#a-page input:visible:not(#twotabsearchtextbox):not([type="submit"]):not([type="radio"]):not([type="checkbox"])')
-      .first();
+  async pickLocation(routeSelector, triggerSelector, cityText, fallbackQuery, fieldIndex) {
+    this.assertAmazonSessionAvailable();
+    const route = this.page.locator(routeSelector);
+    const routeInputs = route.getByRole('textbox').filter({ visible: true });
+    const pageInputs = this.page.getByRole('textbox').filter({ visible: true });
+    let inputLocator = routeInputs;
+    let inputCount = await inputLocator.count();
 
-    // Flights & Bus auto-open the destination input immediately after selecting source
-    if (!(await input.isVisible())) {
-      const trigger = this.page.locator(triggerSelector);
-      await trigger.waitFor({ state: 'visible', timeout: 15000 });
-      await trigger.click();
-      await input.waitFor({ state: 'visible', timeout: 10000 });
+    if (inputCount === 0) {
+      inputLocator = pageInputs;
+      inputCount = await inputLocator.count();
     }
 
+    if (inputCount === 0) {
+      const trigger = this.page.locator(triggerSelector).filter({ visible: true }).first();
+      await trigger.waitFor({ state: 'visible', timeout: 15000 });
+      await trigger.click();
+      inputCount = await routeInputs.count();
+      inputLocator = routeInputs;
+      if (inputCount === 0) {
+        inputLocator = pageInputs;
+        inputCount = await inputLocator.count();
+      }
+      if (inputCount === 0) {
+        await pageInputs.first().waitFor({ state: 'visible', timeout: 10000 });
+        inputCount = await pageInputs.count();
+        inputLocator = pageInputs;
+      }
+    }
+
+    const input = inputLocator.nth(Math.min(fieldIndex, inputCount - 1));
     await input.click();
     await input.fill('');
     await input.pressSequentially(cityText, { delay: 40 });
@@ -196,11 +234,24 @@ class AmazonPayPage {
 
   async enterTravelRoute(mode, fromCity, toCity) {
     const config = this.getTravelConfig(mode);
-    await this.pickLocation(config.fromTrigger, fromCity, config.fromQueryFallback);
-    await this.pickLocation(config.toTrigger, toCity, config.toQueryFallback);
+    await this.pickLocation(
+      config.routeSelector,
+      config.fromTrigger,
+      fromCity,
+      config.fromQueryFallback,
+      0
+    );
+    await this.pickLocation(
+      config.routeSelector,
+      config.toTrigger,
+      toCity,
+      config.toQueryFallback,
+      1
+    );
   }
 
   async clickTravelSearch(mode) {
+    this.assertAmazonSessionAvailable();
     const config = this.getTravelConfig(mode);
     const button = this.page.locator(config.searchButton).first();
     await button.waitFor({ state: 'visible', timeout: 10000 });
@@ -208,6 +259,7 @@ class AmazonPayPage {
   }
 
   async expectTravelResults(mode) {
+    this.assertAmazonSessionAvailable();
     const config = this.getTravelConfig(mode);
     await this.page.waitForURL(config.resultUrlPattern, { timeout: 30000 });
     await expect(this.page).toHaveURL(config.resultUrlPattern);

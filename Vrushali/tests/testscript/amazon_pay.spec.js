@@ -6,7 +6,6 @@ test.describe('Amazon Pay Test Suite', () => {
 
   test.beforeEach(async ({ page }) => {
     amazonPay = new AmazonPayActions(page);
-    await amazonPay.openAmazonHome();
     await amazonPay.goToAmazonPay();
   });
 

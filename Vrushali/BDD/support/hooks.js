@@ -7,6 +7,7 @@ setDefaultTimeout(60 * 1000);
 
 const authFile = path.resolve(process.cwd(), 'auth.json');
 const browserName = process.env.CUCUMBER_BROWSER || 'chrome';
+const captureArtifacts = process.env.CUCUMBER_CAPTURE_ARTIFACTS !== 'false';
 const browserConfig = {
   chrome: { type: chromium, launchOptions: { channel: 'chrome' } },
   firefox: { type: firefox, launchOptions: {} },
@@ -50,7 +51,9 @@ async function saveScreenshot(world, label) {
 }
 
 BeforeAll(async function () {
-  fs.mkdirSync(videoDir, { recursive: true });
+  if (captureArtifacts) {
+    fs.mkdirSync(videoDir, { recursive: true });
+  }
   browser = await browserConfig.type.launch({
     headless: false,
     ...browserConfig.launchOptions,
@@ -64,7 +67,7 @@ Before(async function ({ pickle }) {
   fs.mkdirSync(screenshotDir, { recursive: true });
   const contextOptions = {
     viewport: { width: 1366, height: 800 },
-    recordVideo: { dir: videoDir },
+    ...(captureArtifacts ? { recordVideo: { dir: videoDir } } : {}),
     ...(fs.existsSync(authFile) ? { storageState: authFile } : {}),
   };
   this.context = await browser.newContext(contextOptions);
@@ -73,12 +76,16 @@ Before(async function ({ pickle }) {
 
 AfterStep(async function () {
   this.stepNumber = (this.stepNumber || 0) + 1;
-  await saveScreenshot(this, `step-${String(this.stepNumber).padStart(2, '0')}`);
+  if (captureArtifacts) {
+    await saveScreenshot(this, `step-${String(this.stepNumber).padStart(2, '0')}`);
+  }
 });
 
 After(async function ({ result }) {
   const video = this.page?.video();
-  await saveScreenshot(this, result?.status === 'FAILED' ? 'failed' : 'passed');
+  if (captureArtifacts) {
+    await saveScreenshot(this, result?.status === 'FAILED' ? 'failed' : 'passed');
+  }
 
   await this.page?.close();
   await this.context?.close();

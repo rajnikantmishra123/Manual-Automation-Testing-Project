@@ -8,6 +8,9 @@ const browsers = configuredBrowser
   ? [configuredBrowser]
   : ['chrome', 'firefox', 'edge'];
 const cucumberArgs = process.argv.slice(2);
+if (cucumberArgs.length === 0) {
+  cucumberArgs.push('BDD/features');
+}
 
 function runForBrowser(browserName) {
   return new Promise((resolve) => {
@@ -25,6 +28,11 @@ function runForBrowser(browserName) {
   });
 }
 
-Promise.all(browsers.map(runForBrowser)).then((exitCodes) => {
-  process.exitCode = exitCodes.some((code) => code !== 0) ? 1 : 0;
-});
+(async () => {
+  let hasFailures = false;
+  for (const browserName of browsers) {
+    const exitCode = await runForBrowser(browserName);
+    hasFailures = hasFailures || exitCode !== 0;
+  }
+  process.exitCode = hasFailures ? 1 : 0;
+})();
