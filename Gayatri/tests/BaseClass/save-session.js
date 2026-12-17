@@ -17,7 +17,7 @@ async function isSignedIn(page) {
       return false;
     }
     const greeting = page.locator('#nav-link-accountList-nav-line-1').first();
-    if (!(await greeting.isVisible({ timeout: 2000 }).catch(() => false))) {
+    if (!(await greeting.isVisible({ timeout: 8000 }).catch(() => false))) {
       return false;
     }
     const text = (await greeting.innerText()).trim();
@@ -46,8 +46,12 @@ async function loginAndSaveSession({
   const page = existingPage || (await context.newPage());
 
   try {
-    await page.goto(AMAZON_HOME_URL, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(1500);
+    await page.goto(AMAZON_HOME_URL, { waitUntil: 'commit', timeout: 30000 });
+    await page
+      .locator('#nav-link-accountList-nav-line-1, #ap_email')
+      .first()
+      .waitFor({ state: 'visible', timeout: 15000 })
+      .catch(() => {});
 
     if (!(await isSignedIn(page))) {
       const signInTrigger = page.locator('#nav-link-accountList').first();
@@ -76,6 +80,25 @@ async function loginAndSaveSession({
         );
       }
       await page.waitForTimeout(1500);
+    }
+
+    // When invoked standalone via `npm run login`, also visit /slc/hub so step-up password prompts are refreshed.
+    if (ownsBrowser) {
+      await page.goto('https://www.amazon.in/slc/hub', { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+      if (/\/ap\/(signin|cvf|mfa)/i.test(page.url())) {
+        console.log('\n============================================================');
+        console.log('Amazon requested password confirmation for Your Profile (/slc/hub).');
+        console.log('Please enter your password in the browser window to refresh session.');
+        console.log('============================================================\n');
+        const deadline = Date.now() + browserTimeoutMs;
+        while (Date.now() < deadline) {
+          if (!/\/ap\/(signin|cvf|mfa)/i.test(page.url()) && page.url().includes('/slc/hub')) {
+            break;
+          }
+          await page.waitForTimeout(1000);
+        }
+        await page.waitForTimeout(1500);
+      }
     }
 
     fs.mkdirSync(AUTH_DIR, { recursive: true });

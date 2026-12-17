@@ -8,6 +8,7 @@ class ProductDetailsAction extends BasePage {
     super(page, context);
     this.obj = new ProductDetailsObject(this.page, this.context);
     this.searchResultsPage = null;
+    this.appliedPincodes = new Set();
   }
 
   syncPageObjects() {
@@ -28,9 +29,38 @@ class ProductDetailsAction extends BasePage {
   }
 
   async searchProduct(productKeyword) {
+    await this.obj.searchInput.waitFor({ state: 'visible', timeout: 20000 });
     await this.safeFill(this.obj.searchInput, productKeyword);
-    await this.obj.searchSubmitButton.click();
-    await this.obj.searchResultCards.first().waitFor({ state: 'visible', timeout: 20000 });
+    const prevUrl = this.page.url();
+    await this.obj.searchSubmitButton.click({ noWaitAfter: true, timeout: 8000 }).catch(async () => {
+      await this.obj.searchInput.press('Enter', { noWaitAfter: true, timeout: 5000 }).catch(() => {});
+    });
+    let navigated = await this.page
+      .waitForFunction((old) => window.location.href !== old, prevUrl, { timeout: 8000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!navigated) {
+      await this.page
+        .goto(`https://www.amazon.in/s?k=${encodeURIComponent(productKeyword)}`, {
+          waitUntil: 'commit',
+          timeout: 30000
+        })
+        .catch(() => {});
+    }
+    const appeared = await this.obj.searchResultCards
+      .first()
+      .waitFor({ state: 'visible', timeout: 35000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!appeared) {
+      await this.page
+        .goto(`https://www.amazon.in/s?k=${encodeURIComponent(productKeyword)}`, {
+          waitUntil: 'commit',
+          timeout: 30000
+        })
+        .catch(() => {});
+      await this.obj.searchResultCards.first().waitFor({ state: 'visible', timeout: 35000 });
+    }
     this.searchResultsPage = this.page;
   }
 
@@ -52,6 +82,7 @@ class ProductDetailsAction extends BasePage {
 
           const isSponsored =
             text.includes('sponsored') || Boolean(card.querySelector('.puis-sponsored-label-text'));
+          const isUnavailable = text.includes('currently unavailable');
           const isPhoneLike = /iphone|apple|smartphone|\bgb\b/i.test(text);
           const isAccessory = /\b(case|cover|tempered|glass|charger|cable|adapter|protector|skin|stand|holder)\b/i.test(text);
           const hasSwatch = Boolean(
@@ -64,12 +95,13 @@ class ProductDetailsAction extends BasePage {
           const hasPrice = Boolean(card.querySelector('.a-price .a-offscreen'));
 
           const score =
+            (hasPrice ? 35 : 0) +
             (hasAddToCartOnCard ? 30 : 0) +
             (hasSwatch ? 20 : 0) +
             (isPhoneLike ? 15 : 0) +
             (!isAccessory ? 15 : 0) +
-            (!isSponsored ? 10 : 0) +
-            (hasPrice ? 5 : 0);
+            (!isSponsored ? 10 : 0) -
+            (isUnavailable ? 50 : 0);
 
           return { asin, index, score };
         })
@@ -80,10 +112,10 @@ class ProductDetailsAction extends BasePage {
     assert.ok(rankedAsins.length > 0, 'No product search results found on Amazon.in.');
     const searchUrl = this.searchResultsPage.url();
 
-    for (const candidate of rankedAsins.slice(0, 5)) {
+    for (const candidate of rankedAsins.slice(0, 6)) {
       this.page = this.searchResultsPage;
-      if (this.page.url() !== searchUrl) {
-        await this.page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+      if (!this.page.url().includes('/s?')) {
+        await this.page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
       }
       this.syncPageObjects();
       const card = this.page
@@ -95,26 +127,28 @@ class ProductDetailsAction extends BasePage {
 
       if (await link.isVisible().catch(() => false)) {
         try {
-          await this.clickAndSwitchIfNewTab(link, 6000);
+          await this.clickAndSwitchIfNewTab(link, 8000);
         } catch {
           // Fall through to direct /dp/<asin> navigation if Amazon's card overlay intercepts click.
         }
         this.syncPageObjects();
       }
 
-      // If clicking the search card kept us on search results, open /dp/<ASIN> directly.
-      if (this.page === this.searchResultsPage && this.page.url() === searchUrl) {
+      // If clicking didn't land on a /dp/ product page, navigate directly to /dp/<ASIN>.
+      if (!/\/dp\//i.test(this.page.url())) {
         await this.page
           .goto(`https://www.amazon.in/dp/${candidate.asin}`, {
             waitUntil: 'domcontentloaded',
-            timeout: 30000
+            timeout: 20000
           })
           .catch(() => {});
         this.syncPageObjects();
+      } else {
+        await this.page.waitForLoadState('domcontentloaded', { timeout: 10000 }).catch(() => {});
       }
 
       const hasTitle = await this.obj.productTitle
-        .waitFor({ state: 'visible', timeout: 15000 })
+        .waitFor({ state: 'visible', timeout: 12000 })
         .then(() => true)
         .catch(() => false);
       if (!hasTitle) {
@@ -123,7 +157,7 @@ class ProductDetailsAction extends BasePage {
           this.page = this.searchResultsPage;
           this.syncPageObjects();
         } else if (this.page.url() !== searchUrl) {
-          await this.page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+          await this.page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
         }
         continue;
       }
@@ -138,7 +172,7 @@ class ProductDetailsAction extends BasePage {
         this.page = this.searchResultsPage;
         this.syncPageObjects();
       } else if (this.page.url() !== searchUrl) {
-        await this.page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+        await this.page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
       }
     }
 
@@ -150,17 +184,17 @@ class ProductDetailsAction extends BasePage {
 
   async ensureAddToCartVisible() {
     await Promise.race([
-      this.obj.addToCartButton.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {}),
-      this.obj.withoutExchangeAccordion.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {})
+      this.obj.addToCartButton.waitFor({ state: 'visible', timeout: 4000 }).catch(() => {}),
+      this.obj.withoutExchangeAccordion.waitFor({ state: 'visible', timeout: 4000 }).catch(() => {})
     ]);
     if (await this.obj.addToCartButton.isVisible().catch(() => false)) {
       return true;
     }
     if (await this.obj.withoutExchangeAccordion.isVisible().catch(() => false)) {
-      await this.obj.withoutExchangeAccordion.click().catch(() => {});
+      await this.obj.withoutExchangeAccordion.click({ timeout: 3000 }).catch(() => {});
     }
     return this.obj.addToCartButton
-      .waitFor({ state: 'visible', timeout: 3000 })
+      .waitFor({ state: 'visible', timeout: 4000 })
       .then(() => true)
       .catch(() => false);
   }
@@ -258,14 +292,28 @@ class ProductDetailsAction extends BasePage {
         .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' }))
         .catch(() => {});
 
+      const safeSwatchClick = async () => {
+        try {
+          await targetLocator.click({ noWaitAfter: true, timeout: 12000 });
+        } catch {
+          const inner = targetLocator.locator('input, button, a, .a-button-text').first();
+          await inner.click({ force: true, noWaitAfter: true, timeout: 8000 }).catch(async () => {
+            await targetLocator.evaluate((el) => {
+              const clickable = el.querySelector('input, button, a') || el;
+              clickable.click();
+            });
+          });
+        }
+      };
+
       const pageLoadLink = targetLocator.locator('a.page-load-link');
       if ((await pageLoadLink.count().catch(() => 0)) > 0) {
         await Promise.all([
-          this.page.waitForLoadState('domcontentloaded').catch(() => {}),
-          targetLocator.click({ noWaitAfter: true })
+          this.page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {}),
+          safeSwatchClick()
         ]);
       } else {
-        await targetLocator.click({ noWaitAfter: true });
+        await safeSwatchClick();
       }
 
       // Wait immediately until image, price, color, size, or URL changes (fast AJAX check).
@@ -369,24 +417,24 @@ class ProductDetailsAction extends BasePage {
     for (let attempt = 0; attempt < triggers.length; attempt += 1) {
       const trigger = triggers[attempt];
       const triggerVisible = await trigger
-        .waitFor({ state: 'visible', timeout: 3000 })
+        .waitFor({ state: 'visible', timeout: 5000 })
         .then(() => true)
         .catch(() => false);
       if (triggerVisible) {
-        await trigger.click({ timeout: 10000 }).catch(() => {});
+        await trigger.click({ timeout: 6000 }).catch(() => {});
       }
 
       await Promise.race([
-        this.obj.pincodeInput.waitFor({ state: 'visible', timeout: 3500 }).catch(() => {}),
-        this.obj.changePostalCodeLink.waitFor({ state: 'visible', timeout: 3500 }).catch(() => {})
+        this.obj.pincodeInput.waitFor({ state: 'visible', timeout: 4500 }).catch(() => {}),
+        this.obj.changePostalCodeLink.waitFor({ state: 'visible', timeout: 4500 }).catch(() => {})
       ]);
 
       if (await this.obj.changePostalCodeLink.isVisible().catch(() => false)) {
-        await this.obj.changePostalCodeLink.click({ timeout: 5000 }).catch(() => {});
+        await this.obj.changePostalCodeLink.click({ timeout: 4000 }).catch(() => {});
       }
 
       const inputAppeared = await this.obj.pincodeInput
-        .waitFor({ state: 'visible', timeout: 3500 })
+        .waitFor({ state: 'visible', timeout: 4500 })
         .then(() => true)
         .catch(() => false);
       if (inputAppeared) {
@@ -395,19 +443,19 @@ class ProductDetailsAction extends BasePage {
 
       // Amazon occasionally returns "Sorry, content is not available." in the location modal after AJAX variant switch.
       await this.closeDeliverToModalIfOpen();
-      if (attempt === 0) {
-        await this.page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-        await this.obj.productTitle.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+      if (attempt < triggers.length - 1) {
+        await this.page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
+        await this.obj.productTitle.waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
         await this.page.evaluate(() => window.scrollTo(0, 0)).catch(() => {});
       }
     }
 
-    await this.obj.pincodeInput.waitFor({ state: 'visible', timeout: 10000 });
+    await this.obj.pincodeInput.waitFor({ state: 'visible', timeout: 15000 });
   }
 
   async closeDeliverToModalIfOpen() {
     if (await this.obj.popoverCloseButton.isVisible().catch(() => false)) {
-      await this.obj.popoverCloseButton.click().catch(() => {});
+      await this.obj.popoverCloseButton.click({ timeout: 3000 }).catch(() => {});
     } else if (await this.obj.pincodeInput.isVisible().catch(() => false)) {
       await this.page.keyboard.press('Escape').catch(() => {});
     }
@@ -426,19 +474,39 @@ class ProductDetailsAction extends BasePage {
     const hadPinBefore = headerBefore.includes(pinStr);
 
     await this.obj.pincodeInput.waitFor({ state: 'visible', timeout: 10000 });
-    await this.obj.pincodeInput.fill(pinStr);
+    await this.obj.pincodeInput.click().catch(() => {});
+    await this.obj.pincodeInput.fill('');
+    await this.obj.pincodeInput.pressSequentially(pinStr, { delay: 30 }).catch(async () => {
+      await this.obj.pincodeInput.fill(pinStr);
+    });
+    await this.page.waitForTimeout(250);
     await this.obj.pincodeApplyButton.waitFor({ state: 'visible', timeout: 10000 });
-    await this.obj.pincodeApplyButton.click();
+    await this.obj.pincodeApplyButton.click({ noWaitAfter: true }).catch(async () => {
+      await this.obj.pincodeApplyButton.evaluate((el) => el.click()).catch(() => {});
+    });
 
     // Amazon either updates #glow-ingress-line2 via AJAX, shows a Continue/Done button, or reloads the page.
-    const deadline = Date.now() + 20000;
+    const deadline = Date.now() + 15000;
+    const minModalSettleAt = Date.now() + 1000;
+    const fallbackSubmitAt = Date.now() + 3000;
+    let fallbackTriggered = false;
     let errorText = '';
 
     while (Date.now() < deadline) {
       try {
+        if (!fallbackTriggered && Date.now() >= fallbackSubmitAt && (await this.obj.pincodeInput.isVisible().catch(() => false))) {
+          fallbackTriggered = true;
+          await this.obj.pincodeInput.press('Enter', { noWaitAfter: true }).catch(() => {});
+          await this.page
+            .locator('#GLUXZipUpdate input[type="submit"], #GLUXZipUpdate-announce')
+            .first()
+            .evaluate((el) => el.click())
+            .catch(() => {});
+        }
         if (await this.obj.pincodeConfirmContinueButton.isVisible().catch(() => false)) {
-          await this.obj.pincodeConfirmContinueButton.click().catch(() => {});
-          await this.page.waitForLoadState('domcontentloaded', { timeout: 10000 }).catch(() => {});
+          await this.obj.pincodeConfirmContinueButton.click({ noWaitAfter: true }).catch(() => {});
+          await this.page.waitForLoadState('domcontentloaded', { timeout: 6000 }).catch(() => {});
+          break;
         }
 
         if (await this.obj.pincodeErrorLabel.isVisible().catch(() => false)) {
@@ -455,18 +523,17 @@ class ProductDetailsAction extends BasePage {
           .catch(() => '');
         const modalStillOpen = await this.obj.pincodeInput.isVisible().catch(() => false);
 
-        if (headerNow.includes(pinStr) && (!hadPinBefore || !modalStillOpen)) {
+        if (headerNow.includes(pinStr) && (!hadPinBefore || !modalStillOpen || Date.now() >= minModalSettleAt)) {
           break;
         }
       } catch {
         // Ignore transient navigation / execution-context-destroyed errors while Amazon reloads the page.
-        await this.page.waitForLoadState('domcontentloaded', { timeout: 10000 }).catch(() => {});
+        await this.page.waitForLoadState('domcontentloaded', { timeout: 6000 }).catch(() => {});
       }
 
       await this.page.waitForTimeout(200).catch(() => {});
     }
 
-    await this.page.waitForLoadState('domcontentloaded', { timeout: 10000 }).catch(() => {});
     await this.closeDeliverToModalIfOpen();
 
     if (errorText) {
@@ -480,12 +547,21 @@ class ProductDetailsAction extends BasePage {
 
   async checkValidDeliveryPincode(pincode) {
     const pinStr = String(pincode);
-    let locationText = await this.applyDeliveryPincodeOnce(pinStr);
+    const currentHeader = await this.obj.deliveryLocationLine
+      .innerText({ timeout: 3000 })
+      .then((t) => t.trim())
+      .catch(() => '');
 
-    if (!locationText.includes(pinStr)) {
-      await this.page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-      await this.obj.productTitle.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+    let locationText = currentHeader;
+    if (!this.appliedPincodes.has(pinStr) || !currentHeader.includes(pinStr)) {
       locationText = await this.applyDeliveryPincodeOnce(pinStr);
+
+      if (!locationText.includes(pinStr)) {
+        await this.page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+        await this.obj.productTitle.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+        locationText = await this.applyDeliveryPincodeOnce(pinStr);
+      }
+      this.appliedPincodes.add(pinStr);
     }
 
     assert.ok(
@@ -493,7 +569,14 @@ class ProductDetailsAction extends BasePage {
       `Expected delivery location header to include "${pinStr}", got "${locationText}".`
     );
 
-    await this.obj.deliveryBlockMessage.waitFor({ state: 'visible', timeout: 15000 });
+    const blockVisible = await this.obj.deliveryBlockMessage
+      .waitFor({ state: 'visible', timeout: 20000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!blockVisible) {
+      await this.page.reload({ waitUntil: 'domcontentloaded', timeout: 25000 }).catch(() => {});
+      await this.obj.deliveryBlockMessage.waitFor({ state: 'visible', timeout: 20000 });
+    }
     const deliveryBlockText = (
       await this.obj.deliveryBlockMessage.innerText().catch(() => '')
     ).trim();
@@ -505,26 +588,128 @@ class ProductDetailsAction extends BasePage {
     return { pincode: pinStr, locationText, deliveryBlockText };
   }
 
-  async checkInvalidDeliveryPincode(invalidPincode) {
-    await this.openDeliverToModal();
-    await this.obj.pincodeInput.waitFor({ state: 'visible', timeout: 10000 });
-    await this.obj.pincodeInput.fill(String(invalidPincode));
-    await this.obj.pincodeApplyButton.waitFor({ state: 'visible', timeout: 10000 });
-    await this.obj.pincodeApplyButton.click();
+  async readVisiblePincodeError() {
+    if (await this.obj.pincodeErrorLabel.isVisible().catch(() => false)) {
+      const text = (await this.obj.pincodeErrorLabel.innerText({ timeout: 2000 }).catch(() => '')).trim();
+      if (text) return text;
+    }
+    const domError = await this.page
+      .evaluate(() => {
+        const inputEl = document.querySelector('#GLUXZipUpdateInput');
+        const modalOpen = inputEl && inputEl.getBoundingClientRect().height > 0;
+        if (!modalOpen) return '';
 
-    const appearedFirstTry = await this.obj.pincodeErrorLabel
-      .waitFor({ state: 'visible', timeout: 3500 })
-      .then(() => true)
-      .catch(() => false);
-    if (!appearedFirstTry) {
-      await this.obj.pincodeInput.press('Enter').catch(() => {});
-      await this.obj.pincodeApplyButton.click().catch(() => {});
+        const isElementShown = (el) => {
+          if (!el) return false;
+          const st = window.getComputedStyle(el);
+          if (st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0') {
+            const boxTarget = el.querySelector('.a-alert-inline-error, .a-alert-container, div') || el;
+            const rect = boxTarget.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) return true;
+          }
+          // Amazon's GLUXPostalUpdateAction sets style="display: inline;" on #GLUXZipError on invalid pincode
+          // even when .GLUX_Hidden CSS rule stays attached on the span.
+          const inlineDisp = (el.style && el.style.display || '').toLowerCase();
+          return inlineDisp === 'inline' || inlineDisp === 'block';
+        };
+
+        const selectors = [
+          '#GLUXZipError',
+          '#GLUXZipInvalidError',
+          '#GLUXZipServerError',
+          '#GLUXZipInputSection .a-alert-inline-error',
+          '.a-popover-content .a-alert-error',
+          '.a-popover-content [role="alert"]'
+        ];
+        for (const sel of selectors) {
+          for (const el of document.querySelectorAll(sel)) {
+            if (isElementShown(el)) {
+              const txt = (el.textContent || el.innerText || '').replace(/\s+/g, ' ').trim();
+              if (txt) return txt;
+            }
+          }
+        }
+        for (const popover of document.querySelectorAll('.a-popover-content')) {
+          const rect = popover.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const txt = popover.innerText || '';
+            const m = txt.match(/Please enter a valid pincode|Enter a valid pincode|valid pincode/i);
+            if (m) return m[0];
+          }
+        }
+        return '';
+      })
+      .catch(() => '');
+    return String(domError || '').trim();
+  }
+
+  async checkInvalidDeliveryPincode(invalidPincode) {
+    let errorText = '';
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      await this.openDeliverToModal();
+      await this.obj.pincodeInput.waitFor({ state: 'visible', timeout: 10000 });
+      // Give Amazon's GLOW popover script a moment to bind GLUXPostalUpdateAction before submitting.
+      await this.page.waitForTimeout(800);
+      await this.obj.pincodeInput.click({ timeout: 4000 }).catch(() => {});
+      await this.obj.pincodeInput.fill('', { timeout: 4000 }).catch(() => {});
+      await this.obj.pincodeInput.pressSequentially(String(invalidPincode), { delay: 30 }).catch(async () => {
+        await this.safeFill(this.obj.pincodeInput, String(invalidPincode), 5000);
+      });
+      const currentVal = await this.obj.pincodeInput.inputValue({ timeout: 2000 }).catch(() => '');
+      if (currentVal !== String(invalidPincode)) {
+        await this.safeFill(this.obj.pincodeInput, String(invalidPincode), 5000);
+      }
+      await this.page.waitForTimeout(300);
+
+      const applyWrapper = this.page.locator('#GLUXZipUpdate').first();
+      if (await applyWrapper.isVisible().catch(() => false)) {
+        await applyWrapper.click({ timeout: 5000, noWaitAfter: true }).catch(async () => {
+          await this.obj.pincodeApplyButton.click({ force: true, timeout: 3000, noWaitAfter: true }).catch(() => {});
+        });
+      } else {
+        await this.obj.pincodeApplyButton.waitFor({ state: 'visible', timeout: 8000 }).catch(() => {});
+        await this.obj.pincodeApplyButton.click({ timeout: 5000, noWaitAfter: true }).catch(async () => {
+          await this.obj.pincodeApplyButton.click({ force: true, timeout: 3000, noWaitAfter: true }).catch(() => {});
+        });
+      }
+
+      const waitForError = async (maxMs) => {
+        const end = Date.now() + maxMs;
+        while (Date.now() < end) {
+          const found = await this.readVisiblePincodeError();
+          if (found) return found;
+          await this.page.waitForTimeout(250).catch(() => {});
+        }
+        return '';
+      };
+
+      errorText = await waitForError(4000);
+      if (errorText) break;
+
+      await this.obj.pincodeApplyButton.click({ force: true, timeout: 3000, noWaitAfter: true }).catch(() => {});
+      await this.obj.pincodeInput.press('Enter', { timeout: 3000, noWaitAfter: true }).catch(() => {});
+      await this.page
+        .evaluate(() => {
+          const btn = document.querySelector('#GLUXZipUpdate input[type="submit"], #GLUXZipUpdate-announce');
+          if (btn) btn.click();
+        })
+        .catch(() => {});
+
+      errorText = await waitForError(4500);
+      if (errorText) break;
+
+      await this.closeDeliverToModalIfOpen();
+      if (attempt === 0) {
+        await this.page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
+        await this.obj.productTitle.waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
+      }
     }
 
-    await this.obj.pincodeErrorLabel.waitFor({ state: 'visible', timeout: 10000 });
-    const errorText = (await this.obj.pincodeErrorLabel.innerText()).trim();
-    await this.closeDeliverToModalIfOpen();
-
+    // Keep the location modal open when the red validation error is shown so TC05 screenshot captures it clearly.
+    if (!errorText) {
+      await this.closeDeliverToModalIfOpen();
+    }
+    assert.ok(errorText, `Expected invalid pincode error message for "${invalidPincode}", but none appeared.`);
     assert.match(
       errorText,
       /enter a valid pincode|valid pincode|invalid pincode/i,

@@ -22,7 +22,7 @@ Feature: Amazon.in Product Details Page (PDP)
     Then the "About this item" and "Customer reviews" static headings should display properly
 
     # Test Case 4: AMZ_M1_S1_TC04 [Data-Driven] - Check delivery with valid pincodes from external Excel & JSON files
-    When the user checks delivery for valid pincodes from Excel file "test-data/amazon_test_data.xlsx"
+    When the user checks delivery for valid pincodes from Excel sheet "DeliveryPincodes" in "test-data/amazon_test_data.xlsx"
     And checks delivery for valid pincodes from JSON file "test-data/amazon_test_data.json"
     Then delivery date and location should display for all data-driven pincodes
 

@@ -4,48 +4,58 @@
   "preferredVariant": "Blue",
   "validPincodes": [
     {
-      "pincode": "400001",
-      "city": "Mumbai"
+      "pincode": "411001",
+      "city": "Pune"
     }
   ],
   "invalidPincode": "000000",
   "scenario2": {
-    "scenario": "TS_02 - Verify Product Search & Filter",
-    "functionalKeyword": "Mouse",
-    "suggestionPrefix": "Sam",
-    "searchFilterCases": [
+    "scenario": "TS_02 - Verify My Profile & Browsing History",
+    "dynamicSections": ["Preferred department", "Height and weight", "Age group"],
+    "profileSections": [
       {
-        "keyword": "Bag",
-        "filterLabel": "4 Stars & Up",
-        "filterType": "rating"
+        "sectionName": "Fit attributes"
+      },
+      {
+        "sectionName": "Shoes"
       }
     ],
-    "invalidKeyword": "xyz12345invalid"
+    "invalidProfileUrl": "https://www.amazon.in/manage-profiles"
   },
   "scenario3": {
-    "scenario": "TS_03 - Verify Shopping Cart",
-    "productKeyword": "Water Bottle",
-    "quantities": [
-      3
+    "scenario": "TS_03 - Verify Today's Deals",
+    "functionalFilter": "Lightning Deals",
+    "dynamicFilters": ["Lightning Deals", "Mobiles"],
+    "dealCategories": [
+      {
+        "category": "Home & Kitchen",
+        "testId": "filter-bubble-deals-collection-home-and-kitchen"
+      }
     ],
-    "excessQuantity": "999"
+    "invalidDealSearch": "xyz999invaliddeal"
   },
   "scenario4": {
-    "scenario": "TS_04 - Verify Your Orders & Account",
-    "yearFilters": [
-      "past 3 months",
-      "2025"
-    ],
-    "orderSearchInputs": [
+    "scenario": "TS_04 - Verify Gift Cards",
+    "giftCardUrl": "https://www.amazon.in/dp/B0D7W2D1NC",
+    "giftCardAmounts": [
       {
-        "query": "402-1234567-1234567",
-        "inputType": "orderId"
+        "amount": "500",
+        "pickerIndex": "1"
+      },
+      {
+        "amount": "1000",
+        "pickerIndex": "2"
       }
     ]
   },
   "scenario5": {
-    "scenario": "TS_05 - Verify Checkout & Payment Page (No Real Payment)",
-    "fallbackProductKeyword": "Water Bottle",
-    "idleWaitMs": 1500
+    "scenario": "TS_05 - Verify Customer Service",
+    "dynamicTabs": ["Subscriptions", "Amazon devices", "Digital content"],
+    "helpTopics": [
+      {
+        "topic": "Prime"
+      }
+    ],
+    "invalidHelpQuery": "xyz999invalidhelp"
   }
 }

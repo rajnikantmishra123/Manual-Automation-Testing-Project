@@ -18,7 +18,7 @@ class ProductDetailsObject extends BasePage {
   }
 
   get searchResultCards() {
-    return this.page.locator('div[data-component-type="s-search-result"][data-asin]');
+    return this.page.locator('div[data-component-type="s-search-result"][data-asin]:visible');
   }
 
   get productTitle() {
@@ -26,12 +26,18 @@ class ProductDetailsObject extends BasePage {
   }
 
   get withoutExchangeAccordion() {
-    return this.page.locator('#newAccordionRow_1 h5, #newAccordionRow_1 .a-accordion-row-a11y').first();
+    return this.page
+      .locator(
+        '#newAccordionRow_1 h5, #newAccordionRow_1 .a-accordion-row-a11y, #newAccordionRow_0 h5, #newAccordionRow_0 .a-accordion-row-a11y'
+      )
+      .first();
   }
 
   get addToCartButton() {
     return this.page
-      .locator('#add-to-cart-button:visible, input[name="submit.add-to-cart"]:visible')
+      .locator(
+        '#add-to-cart-button:visible, #add-to-cart-button-ubb:visible, input[name="submit.add-to-cart"]:visible'
+      )
       .first();
   }
 
@@ -106,7 +112,7 @@ class ProductDetailsObject extends BasePage {
   get pincodeErrorLabel() {
     return this.page
       .locator(
-        '#GLUXZipError:visible, #GLUXZipInvalidError:visible, #GLUXZipInputSection .a-alert-inline-error:visible, .a-popover-content .a-alert-error:visible'
+        '#GLUXZipError .a-alert-inline-error:visible, #GLUXZipError .a-alert-container:visible, #GLUXZipError:visible, #GLUXZipInvalidError:visible, #GLUXZipInputSection .a-alert-inline-error:visible, .a-popover-content .a-alert-error:visible'
       )
       .first();
   }

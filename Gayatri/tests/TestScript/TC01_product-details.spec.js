@@ -1,5 +1,6 @@
 const { test } = require('@playwright/test');
-const { BrowserSession } = require('../BaseClass/BrowserSession');
+const { BrowserSession, isChromeBrowser } = require('../BaseClass/BrowserSession');
+const BasePage = require('../BaseClass/BasePage');
 const ProductDetailsAction = require('../PageAction/ProductDetailsAction');
 const {
   readPincodesFromExcel,
@@ -12,9 +13,15 @@ const {
  */
 async function withOpenedProduct(testInfo, callback) {
   const browserName = testInfo.project.name;
-  const session = new BrowserSession({ browserName });
+  const scenarioFolder = 'Scenario_1_ProductDetails';
+  const session = new BrowserSession({
+    browserName,
+    videoSubDir: scenarioFolder,
+    recordVideo: isChromeBrowser(browserName)
+  });
   await session.start();
   const action = new ProductDetailsAction(session.page, session.context);
+  let testFailed = false;
   try {
     const jsonData = readDataFromJson('test-data/amazon_test_data.json');
     await action.openAmazonHomeAndVerifyLogin();
@@ -22,11 +29,17 @@ async function withOpenedProduct(testInfo, callback) {
     await action.openProductFromSearchResults();
     await action.verifyProductPageWithAddToCart();
     await callback(action, jsonData);
+  } catch (err) {
+    testFailed = true;
+    throw err;
   } finally {
-    const tcMatch = testInfo.title.match(/TC0([1-5])/i);
-    const tcNum = tcMatch ? tcMatch[1] : '1';
-    await action.captureScreenshot('Scenario_1_ProductDetails', `${tcNum}_TC0${tcNum}_${browserName}`);
-    await session.close({ videoFileName: `Scenario_1_ProductDetails_TC0${tcNum}_${browserName}` });
+    await BasePage.finalizeScenarioTest({
+      session,
+      action,
+      scenarioFolder,
+      testInfo,
+      testFailed
+    });
   }
 }
 

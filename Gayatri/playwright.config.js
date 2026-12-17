@@ -2,8 +2,9 @@ const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
   testDir: './tests/TestScript',
-  workers: 1,
-  timeout: 120000,
+  fullyParallel: true,
+  workers: process.env.PW_WORKERS ? Number(process.env.PW_WORKERS) : 1,
+  timeout: 300000,
   expect: {
     timeout: 15000
   },
@@ -17,8 +18,8 @@ module.exports = defineConfig({
     viewport: { width: 1366, height: 768 },
     actionTimeout: 15000,
     navigationTimeout: 45000,
-    screenshot: 'on',
-    video: 'on',
+    screenshot: 'off',
+    video: 'off',
     trace: 'retain-on-failure'
   },
   projects: [
@@ -26,13 +27,22 @@ module.exports = defineConfig({
       name: 'chrome',
       use: {
         browserName: 'chromium',
-        channel: 'chrome'
+        channel: 'chrome',
+        screenshot: 'on',
+        video: 'on'
       }
     },
     {
       name: 'firefox',
       use: {
         browserName: 'firefox'
+      }
+    },
+    {
+      name: 'edge',
+      use: {
+        browserName: 'chromium',
+        channel: 'msedge'
       }
     },
     {

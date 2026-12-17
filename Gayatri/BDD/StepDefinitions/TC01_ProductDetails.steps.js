@@ -65,15 +65,30 @@ Then(
   }
 );
 
+async function runExcelPincodeChecks(world, excelFilePath, sheetNames) {
+  world.dataDrivenResults = world.dataDrivenResults || [];
+  const excelRows = await readPincodesFromExcel(excelFilePath, sheetNames);
+  assert.ok(
+    excelRows.length > 0,
+    `Expected rows in Excel file "${excelFilePath}"${sheetNames ? ` (sheet(s): "${sheetNames}")` : ''}.`
+  );
+  for (const row of excelRows) {
+    const result = await getAction(world).checkValidDeliveryPincode(row.pincode);
+    world.dataDrivenResults.push({ ...result, source: 'excel' });
+  }
+}
+
+When(
+  'the user checks delivery for valid pincodes from Excel sheet(s) {string} in {string}',
+  async function (sheetNames, excelFilePath) {
+    await runExcelPincodeChecks(this, excelFilePath, sheetNames);
+  }
+);
+
 When(
   'the user checks delivery for valid pincodes from Excel file {string}',
   async function (excelFilePath) {
-    this.dataDrivenResults = this.dataDrivenResults || [];
-    const excelRows = await readPincodesFromExcel(excelFilePath);
-    for (const row of excelRows) {
-      const result = await getAction(this).checkValidDeliveryPincode(row.pincode);
-      this.dataDrivenResults.push({ ...result, source: 'excel' });
-    }
+    await runExcelPincodeChecks(this, excelFilePath);
   }
 );
 

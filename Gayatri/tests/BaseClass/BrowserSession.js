@@ -10,7 +10,17 @@ const {
 } = require('./save-session');
 
 const DEFAULT_VIDEO_DIR = path.join(process.cwd(), 'reports', 'videos');
-const SUPPORTED_BROWSERS = ['chrome', 'firefox', 'webkit'];
+const SUPPORTED_BROWSERS = ['chrome', 'firefox', 'edge'];
+
+function isChromeBrowser(name) {
+  return normalizeBrowserName(name) === 'chrome';
+}
+
+function sanitizeSegment(value, fallback = 'default') {
+  return String(value || fallback)
+    .replace(/[^a-z0-9_-]+/gi, '_')
+    .replace(/^_+|_+$/g, '') || fallback;
+}
 
 function normalizeBrowserName(name) {
   const raw = String(name || process.env.BROWSER || 'chrome').trim().toLowerCase();
@@ -62,8 +72,12 @@ async function launchBrowserByName(browserName) {
 class BrowserSession {
   constructor(options = {}) {
     this.browserName = normalizeBrowserName(options.browserName);
-    this.videoDir = options.videoDir || DEFAULT_VIDEO_DIR;
-    this.recordVideo = options.recordVideo !== false;
+    this.isChrome = isChromeBrowser(this.browserName);
+    const baseVideoDir = options.videoDir || DEFAULT_VIDEO_DIR;
+    this.videoDir = options.videoSubDir
+      ? path.join(baseVideoDir, sanitizeSegment(options.videoSubDir, 'scenario'))
+      : baseVideoDir;
+    this.recordVideo = this.isChrome && options.recordVideo !== false;
     this.savedVideoPath = null;
   }
 
@@ -100,15 +114,32 @@ class BrowserSession {
         existingPage: this.page
       });
     } else {
-      await this.page.goto(AMAZON_HOME_URL, {
-        waitUntil: 'commit',
-        timeout: 45000
-      });
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          await this.page.goto(AMAZON_HOME_URL, {
+            waitUntil: 'commit',
+            timeout: 30000
+          });
+          await this.page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
+          break;
+        } catch (err) {
+          if (attempt === 1) throw err;
+          await this.page.waitForTimeout(1500);
+        }
+      }
       await this.page
         .locator('#nav-link-accountList-nav-line-1, #ap_email, #ap_password')
         .first()
         .waitFor({ state: 'visible', timeout: 20000 })
         .catch(() => {});
+      if (!(await isSignedIn(this.page)) && !/\/ap\/(signin|cvf|mfa)/i.test(this.page.url())) {
+        await this.page.goto(AMAZON_HOME_URL, { waitUntil: 'commit', timeout: 30000 }).catch(() => {});
+        await this.page
+          .locator('#nav-link-accountList-nav-line-1, #ap_email, #ap_password')
+          .first()
+          .waitFor({ state: 'visible', timeout: 15000 })
+          .catch(() => {});
+      }
       if (!(await isSignedIn(this.page))) {
         console.log('Saved session expired or signed out. Opening Amazon login to re-save session...');
         await loginAndSaveSession({
@@ -120,9 +151,12 @@ class BrowserSession {
   }
 
   async saveCurrentState() {
+    if (process.env.SKIP_AUTH_SAVE === '1') return;
     if (this.context && this.page && (await isSignedIn(this.page))) {
       fs.mkdirSync(AUTH_DIR, { recursive: true });
-      await this.context.storageState({ path: AUTH_FILE });
+      const tmpPath = path.join(AUTH_DIR, `amazon-session.${process.pid}.${Date.now()}.tmp`);
+      await this.context.storageState({ path: tmpPath });
+      fs.renameSync(tmpPath, AUTH_FILE);
     }
   }
 
@@ -160,27 +194,24 @@ class BrowserSession {
         allVideoObjs[allVideoObjs.length - 1];
 
       for (const entry of allVideoObjs) {
-        try {
-          const rawPath = await entry.video.path();
-          if (!rawPath || !fs.existsSync(rawPath)) continue;
+        const rawPath = await entry.video.path();
+        if (!rawPath || !fs.existsSync(rawPath)) continue;
 
-          if (entry === primaryEntry) {
-            if (videoFileName) {
-              const safeBase = String(videoFileName).replace(/[^a-z0-9_-]+/gi, '_');
-              const targetPath = path.join(this.videoDir, `${safeBase}.webm`);
-              if (rawPath !== targetPath) {
-                fs.renameSync(rawPath, targetPath);
-              }
-              this.savedVideoPath = targetPath;
-            } else {
-              this.savedVideoPath = rawPath;
+        if (entry === primaryEntry) {
+          if (videoFileName) {
+            fs.mkdirSync(this.videoDir, { recursive: true });
+            const safeBase = sanitizeSegment(videoFileName, 'video');
+            const targetPath = path.join(this.videoDir, `${safeBase}.webm`);
+            if (rawPath !== targetPath) {
+              fs.copyFileSync(rawPath, targetPath);
+              fs.unlinkSync(rawPath);
             }
+            this.savedVideoPath = targetPath;
           } else {
-            // Remove secondary tab stub video files so reports/videos stays clean.
-            fs.unlinkSync(rawPath);
+            this.savedVideoPath = rawPath;
           }
-        } catch {
-          // Ignore file cleanup errors
+        } else {
+          fs.unlinkSync(rawPath);
         }
       }
     }
@@ -197,5 +228,6 @@ module.exports = {
   BrowserSession,
   DEFAULT_VIDEO_DIR,
   SUPPORTED_BROWSERS,
+  isChromeBrowser,
   normalizeBrowserName
 };

@@ -1,16 +1,20 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { Before, AfterStep, After, Status, setDefaultTimeout } = require('@cucumber/cucumber');
-const { BrowserSession, normalizeBrowserName } = require('../../tests/BaseClass/BrowserSession');
+const {
+  BrowserSession,
+  isChromeBrowser,
+  normalizeBrowserName
+} = require('../../tests/BaseClass/BrowserSession');
 
 setDefaultTimeout(300000);
 
 const SCENARIO_FOLDER_MAP = {
   '@Scenario1': 'Scenario_1_ProductDetails',
-  '@Scenario2': 'Scenario_2_ProductSearchFilter',
-  '@Scenario3': 'Scenario_3_ShoppingCart',
-  '@Scenario4': 'Scenario_4_OrdersAndAccount',
-  '@Scenario5': 'Scenario_5_CheckoutPayment'
+  '@Scenario2': 'Scenario_2_MyProfile',
+  '@Scenario3': 'Scenario_3_TodaysDeals',
+  '@Scenario4': 'Scenario_4_GiftCards',
+  '@Scenario5': 'Scenario_5_CustomerService'
 };
 
 function sanitizeName(value) {
@@ -38,36 +42,55 @@ function getActivePage(world) {
   return pages.find((p) => !p.isClosed()) || null;
 }
 
+function cleanScenarioScreenshots(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir)) {
+    if (entry.toLowerCase().endsWith('.png')) {
+      fs.unlinkSync(path.join(dir, entry));
+    }
+  }
+}
+
 Before(async function (scenario) {
   const browserName = normalizeBrowserName(this.parameters?.browser || process.env.BROWSER);
   this.browserName = browserName;
+  this.isChrome = isChromeBrowser(browserName);
   this.scenarioFolder = resolveScenarioFolder(scenario);
-  this.scenarioSafeName = sanitizeName(scenario.pickle?.name);
-  this.runTimestamp = new Date().toISOString().replace(/[:.]/g, '-');
   this.tcIndex = 0;
 
-  this.screenshotDir = path.join(
-    process.cwd(),
-    'reports',
-    'screenshots',
-    this.scenarioFolder
-  );
-  fs.mkdirSync(this.screenshotDir, { recursive: true });
+  if (this.isChrome) {
+    this.screenshotDir = path.join(
+      process.cwd(),
+      'reports',
+      'screenshots',
+      this.scenarioFolder
+    );
+    fs.mkdirSync(this.screenshotDir, { recursive: true });
+    cleanScenarioScreenshots(this.screenshotDir);
+  } else {
+    this.screenshotDir = null;
+  }
 
-  this.session = new BrowserSession({ browserName });
+  this.session = new BrowserSession({
+    browserName,
+    videoSubDir: this.scenarioFolder,
+    recordVideo: this.isChrome
+  });
   await this.session.start();
   this.page = this.session.page;
   this.context = this.session.context;
 });
 
 AfterStep(async function (step) {
+  if (!this.isChrome) return;
   const activePage = getActivePage(this);
   if (!activePage || !this.screenshotDir) return;
+  if (step.result?.status === Status.SKIPPED) return;
 
   const isOutcomeStep = step.pickleStep?.type === 'Outcome';
   const stepFailed = step.result?.status === Status.FAILED;
 
-  // Save 1 screenshot per Test Case (TC01 to TC05) on each Then/But outcome step, or on failure.
+  // Save 1 Chrome screenshot per Test Case (TC01 to TC05) on each Then/But outcome step, or on failure.
   if (!isOutcomeStep && !stepFailed) {
     return;
   }
@@ -81,7 +104,12 @@ AfterStep(async function (step) {
   );
 
   const buffer = await activePage
-    .screenshot({ path: screenshotPath, fullPage: false, animations: 'disabled', timeout: 5000 })
+    .screenshot({
+      path: screenshotPath,
+      fullPage: false,
+      animations: 'disabled',
+      timeout: stepFailed ? 15000 : 5000
+    })
     .catch(() => null);
   if (buffer) {
     try {
@@ -95,7 +123,13 @@ AfterStep(async function (step) {
 After(async function (scenario) {
   const activePage = getActivePage(this);
   try {
-    if (scenario.result?.status === Status.FAILED && activePage && this.screenshotDir && this.tcIndex === 0) {
+    if (
+      this.isChrome &&
+      scenario.result?.status === Status.FAILED &&
+      activePage &&
+      this.screenshotDir &&
+      this.tcIndex === 0
+    ) {
       const screenshotPath = path.join(
         this.screenshotDir,
         `1_TC01_${this.browserName}_FAILED.png`
@@ -113,9 +147,11 @@ After(async function (scenario) {
     }
   } finally {
     if (this.session) {
-      const videoFileName = `${this.scenarioFolder}_${this.browserName}_${this.runTimestamp}`;
+      const videoFileName = this.isChrome
+        ? `${this.scenarioFolder}_${this.browserName}`
+        : undefined;
       const savedVideo = await this.session.close({ videoFileName });
-      if (savedVideo) {
+      if (this.isChrome && savedVideo) {
         try {
           await this.attach(`Video saved: ${savedVideo}`, 'text/plain');
         } catch {

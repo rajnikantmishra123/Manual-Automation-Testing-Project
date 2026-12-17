@@ -1,3 +1,7 @@
+const reportSuffix = process.env.CUCUMBER_REPORT_SUFFIX
+  ? `-${process.env.CUCUMBER_REPORT_SUFFIX}`
+  : '';
+
 module.exports = {
   default: {
     paths: ['BDD/features/**/*.feature'],
@@ -7,8 +11,8 @@ module.exports = {
     ],
     format: [
       'progress',
-      'html:reports/cucumber-report.html',
-      'json:reports/cucumber-report.json'
+      `html:reports/cucumber-report${reportSuffix}.html`,
+      `json:reports/cucumber-report${reportSuffix}.json`
     ]
   }
 };
